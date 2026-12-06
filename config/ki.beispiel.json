@@ -1,0 +1,5 @@
+{
+  "anbieter": "claude",
+  "_moeglich": "claude | codex | gemini | ollama | aus",
+  "ollama_modell": "qwen2.5:14b"
+}

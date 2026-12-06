@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clip-Zentrale</title>
+<style>
+:root{
+  --bg:#0b0d0c; --panel:#141716; --panel2:#1c201e; --panel3:#232826; --ink:#e8eeea; --muted:#8f9c95; --line:#2a302d;
+  --g:#22c55e; --g2:#16a34a; --g-ink:#04120a; --gsoft:rgba(34,197,94,.13); --gline:rgba(34,197,94,.45);
+  --warn:#f5b544; --wsoft:rgba(245,181,68,.13); --bad:#f05252; --bsoft:rgba(240,82,82,.13);
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Arial,sans-serif}
+a{color:var(--g)}
+code{background:var(--panel3);padding:1px 6px;border-radius:5px;font-size:13px}
+/* header */
+header{position:sticky;top:0;z-index:5;background:rgba(11,13,12,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:16px;padding:12px 24px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:.2px}
+.logo .dot{width:34px;height:34px;border-radius:10px;background:var(--g);display:grid;place-items:center;color:var(--g-ink);font-size:18px}
+.jobs{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:5px 12px}
+.jobs .led{width:9px;height:9px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g)}
+.spin{width:14px;height:14px;border:2px solid var(--line);border-top-color:var(--g);border-radius:50%;animation:s .9s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes s{to{transform:rotate(360deg)}}
+nav{display:flex;gap:4px;padding:0 20px;overflow-x:auto;align-items:center}
+nav button{border:0;background:none;color:var(--muted);font:600 14px "Segoe UI",system-ui,sans-serif;padding:11px 13px;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:7px}
+nav button:hover{color:var(--ink)}
+nav button.on{color:var(--ink);border-bottom-color:var(--g)}
+nav .num{width:20px;height:20px;border-radius:50%;background:var(--panel3);color:var(--muted);display:grid;place-items:center;font-size:11px;font-weight:800}
+nav button.on .num{background:var(--g);color:var(--g-ink)}
+nav .sep{width:1px;height:22px;background:var(--line);margin:0 8px;flex:none}
+nav .badge{background:var(--warn);color:#1b1300;border-radius:10px;padding:0 7px;font-size:11px;font-weight:800}
+/* layout */
+main{max-width:1280px;margin:0 auto;padding:24px 24px 70px}
+h2{margin:0 0 4px;font-size:23px} .sub{color:var(--muted);margin:0 0 18px}
+h3{margin:0 0 10px;font-size:16px}
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+.two{grid-template-columns:1.2fr 1fr} @media(max-width:900px){.two{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow)}
+.mt{margin-top:14px}
+.kpi .l{color:var(--muted);font-size:13px} .kpi .v{font-size:30px;font-weight:800;margin-top:2px} .kpi .h{font-size:12px;color:var(--muted)}
+.kpi.money .v{color:var(--g)}
+.next{border-color:var(--gline);background:linear-gradient(135deg,rgba(34,197,94,.10),var(--panel) 60%)}
+.next .big{font-size:18px;font-weight:700;margin:4px 0 12px}
+.todo{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.todo:last-child{border-bottom:0}
+.todo .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;flex:none}
+.ic.y{background:var(--wsoft);color:var(--warn)} .ic.g{background:var(--gsoft);color:var(--g)}
+.todo .t{flex:1}
+/* buttons */
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:9px;padding:8px 13px;font:600 13px "Segoe UI",system-ui,sans-serif;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;transition:border-color .15s,background .15s}
+.btn:hover{border-color:var(--g)}
+.btn.p{background:var(--g);border-color:var(--g);color:var(--g-ink)}
+.btn.p:hover{background:#2fd46b}
+.btn.danger{background:var(--bad);border-color:var(--bad);color:#fff}
+.btn.ghost{background:none}
+.btn.s{padding:5px 10px;font-size:12px}
+.btn.big{padding:11px 18px;font-size:15px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+select,input,textarea{font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 9px;max-width:100%}
+select:focus,input:focus,textarea:focus{outline:none;border-color:var(--g)}
+textarea{width:100%;min-height:80px;resize:vertical}
+input[type=checkbox]{accent-color:var(--g);width:16px;height:16px;vertical-align:middle}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.meta{color:var(--muted);font-size:12px}
+.empty{color:var(--muted);text-align:center;padding:26px 10px}
+.note{background:var(--panel2);border-radius:12px;padding:12px 14px;color:var(--muted);font-size:13px;border-left:3px solid var(--line)}
+.note.g{border-left-color:var(--g)} .note.y{border-left-color:var(--warn)} .note.r{border-left-color:var(--bad)}
+.hidden{display:none}
+/* pills */
+.pill{display:inline-block;border-radius:20px;padding:2px 10px;font-size:12px;font-weight:700;white-space:nowrap}
+.pill.ok,.pill.bezahlt{background:var(--gsoft);color:var(--g)}
+.pill.erstellt{background:var(--panel3);color:var(--ink)}
+.pill.hochgeladen,.pill.warn{background:var(--wsoft);color:var(--warn)}
+.pill.eingereicht{background:rgba(96,165,250,.14);color:#7cb4fb}
+.pill.offen{background:var(--bsoft);color:var(--bad)}
+/* bars */
+.bars .br{display:grid;grid-template-columns:minmax(90px,200px) 1fr 70px;gap:10px;align-items:center;margin:7px 0;font-size:13px}
+.track{height:10px;background:var(--panel3);border-radius:6px;overflow:hidden}
+.fill{height:100%;background:var(--g);border-radius:6px}
+/* drop */
+.drop{border:2px dashed var(--line);border-radius:14px;padding:26px;text-align:center;color:var(--muted);cursor:pointer;background:var(--panel)}
+.drop:hover,.drop.over{border-color:var(--g);background:var(--gsoft);color:var(--ink)}
+.prog{height:8px;background:var(--panel3);border-radius:5px;margin-top:10px;overflow:hidden;display:none}
+.prog div{height:100%;width:0;background:var(--g)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--muted);font-weight:600;font-size:12px;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+/* candidates */
+.cands{grid-template-columns:1fr 360px} @media(max-width:1000px){.cands{grid-template-columns:1fr}}
+.cand{display:grid;grid-template-columns:42px 1fr;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.cand:last-child{border-bottom:0}
+.rank{width:36px;height:36px;border-radius:50%;background:var(--g);color:var(--g-ink);display:grid;place-items:center;font-weight:800}
+.score{height:8px;background:var(--panel3);border-radius:5px;overflow:hidden;width:140px;display:inline-block;vertical-align:middle}
+.score div{height:100%;background:var(--g)}
+.quote{color:var(--muted);font-size:13px;margin:6px 0;font-style:italic}
+.sticky{position:sticky;top:120px;align-self:start}
+video{width:100%;border-radius:12px;background:#000;display:block}
+/* clips */
+.clipgrid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.clip{display:flex;flex-direction:column;gap:10px}
+.clip video{aspect-ratio:9/16;max-height:440px;object-fit:contain}
+.clip h4{margin:0;font-size:15px}
+.stars{color:var(--g);letter-spacing:1px;white-space:nowrap}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.steps button{border:1px solid var(--line);background:var(--panel2);color:var(--muted);border-radius:8px;padding:6px 2px;font:600 11px "Segoe UI",system-ui,sans-serif;cursor:pointer}
+.steps button.done{background:var(--gsoft);color:var(--g);border-color:transparent}
+.steps button.cur{background:var(--g);color:var(--g-ink);border-color:var(--g)}
+.sec{background:var(--panel2);border-radius:12px;padding:10px 12px}
+.sec .hd{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;margin-bottom:8px}
+.sec .n{width:20px;height:20px;border-radius:50%;background:var(--panel3);display:grid;place-items:center;font-size:11px;font-weight:800;color:var(--muted)}
+.sec.ok .n{background:var(--g);color:var(--g-ink)}
+details>summary{cursor:pointer;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+.spark{display:block;margin-top:6px}
+/* trends */
+.trend{display:flex;flex-direction:column;gap:8px}
+.chip{display:inline-block;background:var(--gsoft);color:var(--g);border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600;margin:2px 4px 2px 0}
+.search{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.search input{flex:1 1 260px;padding:10px 12px;font-size:15px}
+.howto li{margin:9px 0}
+/* tooltip + toast */
+#tip{position:fixed;z-index:50;max-width:300px;background:#f1f6f3;color:#0b0d0c;font-size:12.5px;line-height:1.4;padding:8px 11px;border-radius:9px;box-shadow:0 6px 24px rgba(0,0,0,.5);pointer-events:none;opacity:0;transition:opacity .12s}
+#tip.on{opacity:1}
+#tip b{color:#0a7a37}
+[data-tip]{cursor:help}
+button[data-tip],a[data-tip],summary[data-tip],select[data-tip],input[data-tip],label[data-tip]{cursor:pointer}
+input[type=text][data-tip],input[type=number][data-tip],input:not([type])[data-tip],textarea[data-tip],input[type=password][data-tip]{cursor:text}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--g);color:var(--g-ink);font-weight:600;padding:11px 18px;border-radius:10px;font-size:14px;display:none;z-index:40;max-width:90vw;box-shadow:var(--shadow)}
+.toast.err{background:var(--bad);color:#fff}
+.help-i{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--panel3);color:var(--muted);font-size:11px;font-weight:800;margin-left:4px}
+@media(max-width:640px){main{padding:16px}.top{padding:10px 16px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="logo" data-tip="Deine Clip-Zentrale. Läuft nur auf diesem PC, nichts davon ist im Internet."><div class="dot">✂</div>Clip-Zentrale</div>
+    <span class="meta" id="today"></span>
+    <div class="jobs" id="jobs" data-tip="Zeigt, ob gerade etwas im Hintergrund arbeitet (Analyse, Schnitt, Upload, Trend-Check). Du kannst währenddessen normal weiterklicken."></div>
+  </div>
+  <nav id="nav"></nav>
+</header>
+<main id="main"></main>
+<div class="toast" id="toast"></div>
+<div id="tip"></div>
+
+<script>
+// Reiter: [key, Name, Nummer im Ablauf, Tooltip]
+const TABS=[
+ ["home","Start","","Überblick: was als Nächstes zu tun ist, Zahlen und Einnahmen."],
+ ["sources","Quellvideo","1","Schritt 1: Langes Video (z. B. Stream aus einer Kampagne) hinzufügen und Rechte bestätigen."],
+ ["cands","Momente","2","Schritt 2: Die KI zeigt die stärksten Stellen. Ansehen, Hook eintragen, Clip erstellen."],
+ ["clips","Clips & Posten","3","Schritt 3: Fertige Clips ansehen, veröffentlichen, Link eintragen, Aufrufe verfolgen."],
+ ["|"],
+ ["camps","Kampagnen","","Deine Clipping-Kampagnen mit Bezahlung pro 1.000 Aufrufe und Regeln."],
+ ["trends","Trends & Ideen","","Was gerade viral geht und Clip-Ideen für heute. Wird jeden Morgen um 7:00 automatisch aktualisiert."],
+ ["conn","Konten","","Verbindung zu Instagram, TikTok und YouTube über die offiziellen Schnittstellen."],
+ ["help","Hilfe","","Der ganze Ablauf vom Video bis zum Geld, Schritt für Schritt erklärt."]];
+let S=null, tab=(()=>{try{return localStorage.getItem("tab")||"home"}catch(e){return "home"}})(), selSource=null, filter="alle";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const T=t=>` data-tip="${esc(t)}"`;   // Tooltip-Attribut
+const fmt=n=>Number(n||0).toLocaleString("de-DE");
+const tsec=t=>{t=Number(t||0);const m=Math.floor(t/60),s=Math.round(t%60);return `${m}:${String(s).padStart(2,"0")}`};
+function toast(m,err){const t=$("#toast");t.textContent=m;t.className="toast"+(err?" err":"");t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",4000)}
+async function api(path,body){const r=await fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})});const j=await r.json();if(j.error){toast("⚠ "+j.error,1);throw j}return j}
+function camp(id){return (S.campaigns||[]).find(c=>c.id===id)}
+function earn(c){const k=camp(c.kampagne);const cpm=k?Number(k.cpm||0):0;return c.aufrufe/1000*cpm*0.9}
+
+// ---------- Tooltip (Erklärung beim Drüberfahren)
+(()=>{const tip=$("#tip");let cur=null;
+ const show=el=>{cur=el;tip.innerHTML=esc(el.dataset.tip).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");tip.classList.add("on");place(el)};
+ const place=el=>{const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;let x=r.left+r.width/2-w/2,y=r.bottom+8;
+  if(y+h>innerHeight-6)y=r.top-h-8; x=Math.max(8,Math.min(x,innerWidth-w-8)); tip.style.left=x+"px";tip.style.top=y+"px"};
+ document.addEventListener("mouseover",e=>{const el=e.target.closest("[data-tip]");if(el&&el!==cur)show(el);else if(!el&&cur){cur=null;tip.classList.remove("on")}});
+ document.addEventListener("focusin",e=>{const el=e.target.closest("[data-tip]");if(el)show(el)});
+ document.addEventListener("focusout",()=>{cur=null;tip.classList.remove("on")});
+ addEventListener("scroll",()=>{if(cur)place(cur)},true);
+ document.addEventListener("click",()=>{tip.classList.remove("on");cur=null});
+})();
+
+let lastState="";
+function videoBusy(){return [...document.querySelectorAll("#main video")].some(v=>!v.paused&&!v.ended||v.seeking)}
+async function load(auto){try{const txt=await (await fetch("/api/state")).text();const same=txt===lastState;lastState=txt;S=JSON.parse(txt);
+  // Auto-Aktualisierung: nicht neu zeichnen, wenn sich nichts geändert hat oder gerade ein Video läuft (sonst bricht die Vorschau ab)
+  if(auto&&(same||videoBusy())){if(!same)lastState="";return}
+  render()}catch(e){$("#main").innerHTML='<div class="card empty">⚠ Server nicht erreichbar. Läuft das schwarze Fenster „Dashboard starten.bat“ noch? Falls nicht: auf dem Desktop / im Clipping-Ordner doppelklicken.</div>'}}
+function schedule(){const running=S&&S.jobs.some(j=>j.status==="laeuft");setTimeout(async()=>{await load(true);schedule()},running?2500:15000)}
+
+// Reiterwechsel zeichnet immer neu (auch während gepostet wird oder ein Formular offen ist)
+function setTab(t){tab=t;try{localStorage.setItem("tab",t)}catch(e){}document.activeElement&&document.activeElement.blur();render(true);scrollTo(0,0)}
+function render(force){
+  $("#today").textContent=new Date(S.today).toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
+  const run=S.jobs.filter(j=>j.status==="laeuft");
+  $("#jobs").innerHTML=run.length?`<span class="spin"></span> Arbeitet: ${esc(run[0].label)}${run.length>1?` (+${run.length-1})`:""}`:`<span class="led"></span> Bereit`;
+  const notUp=S.clips.filter(c=>c.status==="erstellt").length;
+  $("#nav").innerHTML=TABS.map(([k,l,n,tp])=>{if(k==="|")return `<span class="sep"></span>`;let b="";
+    if(k==="clips"&&notUp)b=`<span class="badge"${T(notUp+" Clip(s) noch nicht gepostet")}>${notUp}</span>`;
+    if(k==="sources"&&S.sources.some(s=>s.rechte==="offen"))b=`<span class="badge"${T("Bei einem Video sind die Rechte noch nicht bestätigt")}>!</span>`;
+    return `<button class="${k===tab?"on":""}" onclick="setTab('${k}')"${T(tp)}>${n?`<span class="num">${n}</span>`:""}${l}${b}</button>`}).join("");
+  const r={home,sources,cands,clips,trends,camps,conn,help}[tab]||home;
+  if(!force){
+    const focus=document.activeElement&&document.activeElement.id;
+    if(focus&&/^(q|f_|v_|l_|c_|p_)/.test(focus))return; // nicht neu zeichnen während Eingabe
+    if(document.querySelector(".pubbox[open]"))return; // offenes Veröffentlichen-Formular nicht zerstören
+  }
+  $("#main").innerHTML=r();
+  if(tab==="sources")bindDrop();
+}
+
+// ================= START
+function home(){
+  const src=S.sources, cl=S.clips;
+  const nCand=src.reduce((a,s)=>a+(s.kandidaten?s.kandidaten.length:0),0);
+  const posted=cl.filter(c=>c.status!=="erstellt").length;
+  const views=cl.reduce((a,c)=>a+c.aufrufe,0), est=cl.reduce((a,c)=>a+earn(c),0), real=cl.reduce((a,c)=>a+Number(c.auszahlung||0),0);
+  const todos=[];
+  if(!src.length&&!cl.length)todos.push(["g","1","Erstes Quellvideo hinzufügen","sources","Zu Schritt 1"]);
+  src.filter(s=>s.rechte==="offen").forEach(s=>todos.push(["y","!",`Rechte für <b>${esc(s.name)}</b> bestätigen`,"sources","Zu Schritt 1"]));
+  src.filter(s=>s.rechte!=="offen"&&!s.analysed).forEach(s=>todos.push(["g","1",`<b>${esc(s.name)}</b> analysieren lassen`,"sources","Zu Schritt 1"]));
+  const best=[...cl].filter(c=>c.status==="erstellt").sort((a,b)=>(b.bewertung||0)-(a.bewertung||0));
+  best.slice(0,3).forEach(c=>todos.push(["y","3",`<b>${esc(title(c))}</b> posten${c.bewertung?` (Viral-Potenzial ${c.bewertung}/10)`:""}`,"clips","Zu Schritt 3"]));
+  cl.filter(c=>c.status==="hochgeladen").slice(0,3).forEach(c=>todos.push(["y","!",`<b>${esc(title(c))}</b> bei der Kampagne einreichen (innerhalb 30 Min. nach dem Posten)`,"clips","Zu Schritt 3"]));
+  if(!S.campaigns.length)todos.push(["y","+","Kampagne eintragen (für Rechte und Einnahmen-Schätzung)","camps","Kampagnen"]);
+  if(nCand&&!cl.length)todos.push(["g","2",`${nCand} Momente gefunden: die besten zu Clips machen`,"cands","Zu Schritt 2"]);
+  const nx=todos[0];
+  const top=[...cl].sort((a,b)=>b.aufrufe-a.aufrufe).slice(0,8), max=Math.max(1,...top.map(c=>c.aufrufe));
+  return `<h2>Start</h2><p class="sub">Was jetzt zu tun ist und was deine Clips bringen. Fahr mit der Maus über etwas, um eine Erklärung zu sehen.</p>
+  <div class="card next">${nx?`<div class="meta">👉 NÄCHSTER SCHRITT</div><div class="big">${nx[2]}</div><button class="btn p big" onclick="setTab('${nx[3]}')"${T("Bringt dich direkt an die richtige Stelle.")}>${nx[4]} →</button>`
+   :`<div class="big">Alles erledigt 🎉</div><div class="meta">Neue Ideen findest du unter „Trends & Ideen“.</div>`}</div>
+  ${autopilotCard()}
+  <div class="grid kpis mt">
+    ${kpi("Clips fertig",cl.length,`${cl.length-posted} noch nicht gepostet`,"","Alle geschnittenen Clips im Output-Ordner.")}
+    ${kpi("Gepostet",posted,`${cl.filter(c=>["eingereicht","bezahlt"].includes(c.status)).length} bei Kampagne eingereicht`,"","Clips mit Status „gepostet“ oder weiter.")}
+    ${kpi("Aufrufe gesamt",fmt(views),"letzter Stand je Clip","","Summe der zuletzt eingetragenen bzw. abgerufenen Aufrufe aller Clips.")}
+    ${kpi("Einnahmen (geschätzt)","$"+est.toFixed(2),`wirklich bezahlt: $${real.toFixed(2)}`,"money","Aufrufe × Kampagnen-Satz pro 1.000, minus 10 % Gebühr. Nur eine Schätzung: Geld gibt es erst ab der Mindestzahl an Aufrufen und nach Freigabe.")}
+  </div>
+  <div class="grid two mt">
+    <div class="card"><h3>📋 Aufgaben</h3>${todos.length>1?todos.slice(1,8).map(([c,i,t,tb,bl])=>`<div class="todo"><div class="ic ${c}">${i}</div><div class="t">${t}</div><button class="btn s" onclick="setTab('${tb}')"${T("Öffnet die passende Seite.")}>${bl}</button></div>`).join(""):`<div class="empty">Keine weiteren Aufgaben.</div>`}</div>
+    <div class="card"><div class="row between"><h3>📈 Aufrufe pro Clip</h3>${viewsBtn()}</div><div class="bars">${top.length&&views?top.map(c=>`<div class="br"><span${T(c.path)}>${esc(title(c))}</span><div class="track"><div class="fill" style="width:${c.aufrufe/max*100}%"></div></div><b style="text-align:right">${fmt(c.aufrufe)}</b></div>`).join(""):`<div class="empty">Noch keine Aufrufe. Nach dem Posten werden sie hier angezeigt.</div>`}</div></div>
+  </div>
+  ${vorschlaegeCard()}
+  ${jobsCard()}`;
+}
+const kpi=(l,v,h,c,tp)=>`<div class="card kpi ${c}"${T(tp)}><div class="l">${l}</div><div class="v">${v}</div><div class="h">${h}</div></div>`;
+function jobsCard(){return `<div class="card mt"><h3>⚙ Letzte Hintergrund-Aufgaben</h3>${S.jobs.length?`<table><tr><th>Aufgabe</th><th>Status</th><th>Gestartet</th></tr>${S.jobs.slice(0,6).map(j=>`<tr><td>${esc(j.label)}</td><td>${j.status==="laeuft"?'<span class="spin"></span> läuft':j.status==="fertig"?`<span class="pill ok"${T(j.log||"fertig")}>fertig</span>`:`<span class="pill offen"${T(j.log||"Fehler")}>Fehler</span>`}</td><td>${new Date(j.started*1000).toLocaleTimeString("de-DE")}</td></tr>`).join("")}</table>`:`<div class="empty">Seit dem Start des Servers lief noch nichts.</div>`}</div>`}
+function title(c){return c.hook||(c.caption||"").split("\n")[0].slice(0,60)||`${c.source} · ${c.file.replace(".mp4","")}`}
+
+// ================= 1 QUELLVIDEO
+function sources(){
+  const opts=c=>`<option value="">– keine –</option>`+S.campaigns.map(k=>`<option value="${k.id}" ${k.id===c?"selected":""}>${esc(k.name)}</option>`).join("");
+  return `<h2>Schritt 1 · Quellvideo</h2><p class="sub">Das lange Video, aus dem Clips entstehen. Nur Material aus einer Kampagne mit Freigabe oder eigene Aufnahmen.</p>
+  <div class="drop" id="drop"${T("Video-Datei hier hineinziehen oder klicken und auswählen. Sie wird in Clipping\\input gespeichert.")}>📥 <b>Video hierher ziehen</b> oder klicken zum Auswählen<br><span class="meta">wird in Clipping\\input gespeichert</span><input type="file" id="file" accept="video/*" class="hidden"><div class="prog" id="prog"><div></div></div></div>
+  <div class="row mt"><button class="btn" onclick="api('/api/reveal',{path:'input'})"${T("Öffnet den Ordner Clipping\\input im Explorer. Videos, die du dort hineinkopierst, erscheinen hier automatisch.")}>📂 Input-Ordner öffnen</button></div>
+  <div class="card mt">${S.sources.length?`<table><tr><th>Video</th><th>a) Rechte <span class="help-i"${T("Darfst du das Video clippen? Nur „Kampagne“ oder „eigenes Material“ schaltet die Analyse frei.")}>?</span></th><th>b) Kampagne <span class="help-i"${T("Zu welcher Kampagne gehört das Video? Wird für Regeln und Einnahmen-Schätzung genutzt.")}>?</span></th><th>c) Clip-Länge</th><th>Status</th><th>d) Los</th></tr>
+  ${S.sources.map(s=>`<tr><td><b>${esc(s.name)}</b><div class="meta">${s.size_mb} MB · ${s.added}</div></td>
+   <td><select onchange="setSrc('${esc(s.name)}',{rechte:this.value})"${T("Rechte bestätigen: „Kampagne“, wenn das Video aus einer Clipping-Kampagne stammt.")}>${[["offen","❓ offen"],["kampagne","✅ Kampagne"],["eigen","✅ eigenes Material"]].map(([v,l])=>`<option value="${v}" ${s.rechte===v?"selected":""}>${l}</option>`).join("")}</select></td>
+   <td><select onchange="setSrc('${esc(s.name)}',{kampagne:this.value})"${T("Kampagne zuordnen. Neue Kampagnen legst du im Reiter „Kampagnen“ an.")}>${opts(s.kampagne)}</select></td>
+   <td><select id="l_${s.stem}"${T("Wie lang die gefundenen Momente ungefähr sein sollen. 20–30 s ist für Shorts meist ideal.")}>${[15,20,30,45,60].map(n=>`<option ${n===30?"selected":""}>${n}</option>`).join("")}</select> s</td>
+   <td>${s.analysed?`<span class="pill ok">${s.kandidaten.length} Momente</span>`:s.rechte==="offen"?`<span class="pill offen">Rechte offen</span>`:`<span class="pill erstellt">bereit</span>`}</td>
+   <td class="row">${reelBtn(s)}<button class="btn s" ${s.rechte==="offen"?"disabled":""} onclick="analyse('${esc(s.name)}','${s.stem}')"${T(s.rechte==="offen"?"Erst die Rechte bestätigen (Spalte a).":"Die KI hört das Video ab (lokal, kostenlos) und sucht die stärksten Momente. Dauert je nach Länge einige Minuten.")}>${s.analysed?"↻ Neu analysieren":"▶ Analysieren"}</button>${s.analysed?`<button class="btn p s" onclick="selSource='${esc(s.name)}';setTab('cands')"${T("Weiter zu Schritt 2: die gefundenen Momente ansehen.")}>Momente →</button>`:""}</td></tr>`).join("")}</table>`:`<div class="empty">Noch keine Quellvideos. Zieh ein Video in das Feld oben.</div>`}</div>
+  <p class="note mt">ℹ Die Analyse läuft komplett auf deinem PC. Das schwarze Server-Fenster muss dabei offen bleiben.</p>`;
+}
+async function setSrc(name,p){await api("/api/source",{name,...p});await load()}
+function reelBtn(s){const j=(S.jobs||[]).find(x=>x.kind==="reel"&&x.label.endsWith(s.name)),run=j&&j.status==="laeuft";
+ if(run)return `<button class="btn s" disabled><span class="spin"></span> Claude schneidet Reels … (3–10 Min.)</button>`;
+ return `<button class="btn p s" ${s.rechte==="offen"?"disabled":""} onclick="mkReels('${esc(s.name)}')"${T(s.rechte==="offen"?"Erst die Rechte bestätigen (Spalte a).":"EMPFOHLEN: Claude sucht die lustigsten, absurdesten und einzigartigsten Momente, baut daraus 1–2 Story-Reels (Cold Open, Kontext, Pointe, Reaktion), schneidet Pausen raus, folgt den Gesichtern (Split-Bild bei 2 Personen), setzt Wort-Untertitel und Headline. Nur Reels mit Score ab 7/10 werden gerendert.")}>🎬 Story-Reels erstellen</button>${j&&!run?`<span class="meta" style="white-space:pre-line"${T(j.log||"")}>${j.status==="fertig"?"✅ "+((j.log.match(/-> .*?reel_\d+\.mp4/g)||[]).length)+" Reel(s) fertig":"⚠ Fehler"}</span>`:""}`}
+async function mkReels(name){await api("/api/reels",{name,anzahl:2,min:7});toast("Claude plant und schneidet jetzt die Reels. Fertige Reels erscheinen in „3 Clips & Posten“.");await load()}
+async function analyse(name,stem){const l=$("#l_"+stem)?.value||30;await api("/api/analyse",{name,laenge:l});toast("Analyse gestartet. Du kannst weiterarbeiten.");await load()}
+function bindDrop(){const d=$("#drop"),f=$("#file");if(!d)return;d.onclick=e=>{if(e.target.tagName!=="INPUT")f.click()};f.onchange=()=>f.files[0]&&upload(f.files[0]);
+ d.ondragover=e=>{e.preventDefault();d.classList.add("over")};d.ondragleave=()=>d.classList.remove("over");d.ondrop=e=>{e.preventDefault();d.classList.remove("over");e.dataTransfer.files[0]&&upload(e.dataTransfer.files[0])}}
+function upload(file){const x=new XMLHttpRequest(),p=$("#prog");p.style.display="block";x.upload.onprogress=e=>{p.firstElementChild.style.width=(e.loaded/e.total*100)+"%"};
+ x.onload=()=>{p.style.display="none";const j=JSON.parse(x.responseText||"{}");if(j.error)toast("⚠ "+j.error,1);else{toast("Video hinzugefügt. Jetzt Rechte bestätigen.");load()}};
+ x.open("POST","/api/upload?name="+encodeURIComponent(file.name));x.send(file)}
+
+// ================= 2 MOMENTE
+function cands(){
+  const an=S.sources.filter(s=>s.analysed);
+  if(!an.length)return `<h2>Schritt 2 · Momente</h2><p class="sub">Die stärksten Stellen, die die KI gefunden hat.</p><div class="card empty">Noch nichts analysiert. Geh zu <a href="#" onclick="setTab('sources');return false">Schritt 1</a> und klicke auf „Analysieren“.</div>`;
+  if(!selSource||!an.find(s=>s.name===selSource))selSource=an[0].name;
+  const s=an.find(x=>x.name===selSource), max=Math.max(1,...s.kandidaten.map(c=>c.score));
+  const made=S.clips.filter(c=>c.source===s.name||c.source===s.stem);
+  return `<h2>Schritt 2 · Momente</h2><p class="sub">So geht's: <b>▶ Vorschau</b> ansehen → Hook-Text eintragen → <b>✂ Clip erstellen</b>. Der fertige Clip erscheint in Schritt 3.</p>
+  <div class="row" style="margin-bottom:12px"><b>Quellvideo:</b><select onchange="selSource=this.value;render(true)"${T("Welches Quellvideo angezeigt wird.")}>${an.map(x=>`<option ${x.name===selSource?"selected":""}>${esc(x.name)}</option>`).join("")}</select><span class="meta">${made.length} Clip(s) daraus erstellt</span></div>
+  <div class="grid cands"><div class="card">${s.kandidaten.map((c,i)=>`<div class="cand"><div class="rank"${T("Platz in der Rangliste der KI (1 = stärkster Moment).")}>${i+1}</div><div>
+    <div class="row"><b>${tsec(c.von)} – ${tsec(c.bis)}</b><span class="meta">(${Math.round(c.bis-c.von)} s)</span><span class="score"${T("Wie stark der Moment laut KI ist: Lautstärke-Spitzen, schnelles Sprechen, Hype-Wörter.")}><div style="width:${c.score/max*100}%"></div></span><span class="meta">Score ${c.score}${c.hype?` · ${c.hype}× Hype`:""}</span></div>
+    <div class="quote">„${esc((c.text||"").slice(0,220))}${(c.text||"").length>220?"…":""}“</div>
+    <div class="row"><input id="f_h${i}" placeholder="Hook-Text oben im Clip (kurz, Englisch, z. B. „He really did it…“)" style="flex:1 1 260px"${T("Der Text, der in den ersten Sekunden oben im Clip steht. Max. ca. 7 Wörter. Er entscheidet, ob Leute weiterschauen.")}>
+      <input id="f_v${i}" type="number" step="0.5" value="${c.von}" style="width:82px"${T("Start in Sekunden. Für einen früheren Einstieg kleiner machen.")}><input id="f_b${i}" type="number" step="0.5" value="${c.bis}" style="width:82px"${T("Ende in Sekunden.")}></div>
+    <div class="row" style="margin-top:8px"><button class="btn s" onclick="preview(${i})"${T("Spielt genau diesen Abschnitt rechts ab und stoppt am Ende.")}>▶ Vorschau</button><button class="btn p s" onclick="cut(${i})"${T("Schneidet den Abschnitt als Hochkant-Clip (9:16) mit Untertiteln und Hook. Dauert ca. 1 Minute.")}>✂ Clip erstellen</button></div>
+  </div></div>`).join("")}</div>
+  <div class="card sticky"><h3>Vorschau</h3><video id="pv" controls preload="metadata" src="/media/input/${encodeURIComponent(s.name)}"></video><p class="meta">Spielt den gewählten Abschnitt und stoppt am Ende automatisch.</p></div></div>`;
+}
+function preview(i){const v=$("#pv"),a=Number($("#f_v"+i).value),b=Number($("#f_b"+i).value);v.currentTime=a;v.play();v.ontimeupdate=()=>{if(v.currentTime>=b){v.pause();v.ontimeupdate=null}}}
+async function cut(i){const s=S.sources.find(x=>x.name===selSource);await api("/api/cut",{name:s.name,von:$("#f_v"+i).value,bis:$("#f_b"+i).value,hook:$("#f_h"+i).value});toast("Clip wird erstellt. Er erscheint gleich in Schritt 3.");await load()}
+
+// ================= 3 CLIPS & POSTEN
+const UP={tiktok:["TikTok","https://www.tiktok.com/tiktokstudio/upload"],youtube:["YouTube Shorts","https://studio.youtube.com"],instagram:["Instagram","https://www.instagram.com/"]};
+const STAT=[["erstellt","Fertig","Clip ist geschnitten, aber noch nirgends gepostet."],["hochgeladen","Gepostet","Clip ist auf mindestens einer Plattform online."],["eingereicht","Eingereicht","Link wurde bei der Kampagne (Content Rewards) eingereicht."],["bezahlt","Bezahlt","Die Kampagne hat für diesen Clip ausgezahlt."]];
+function clips(){
+  const st=[["alle","Alle"],...STAT.map(([k,l])=>[k,l])];
+  const list=S.clips.filter(c=>filter==="alle"||c.status===filter).sort((a,b)=>(b.bewertung||0)-(a.bewertung||0)||b.created.localeCompare(a.created));
+  return `<h2>Schritt 3 · Clips & Posten</h2><p class="sub">Pro Clip von oben nach unten: <b>① Posten</b> → <b>② Link eintragen</b> → <b>③ Aufrufe</b>. Sortiert nach Viral-Potenzial.</p>
+  <div class="row" style="margin-bottom:12px">${st.map(([x,l])=>`<button class="btn s ${filter===x?"p":""}" onclick="filter='${x}';render(true)"${T(x==="alle"?"Alle Clips anzeigen.":"Nur Clips mit Status „"+l+"“ anzeigen.")}>${l} (${x==="alle"?S.clips.length:S.clips.filter(c=>c.status===x).length})</button>`).join("")}
+   <span style="flex:1"></span><button class="btn s" onclick="api('/api/reveal',{path:'output'})"${T("Öffnet den Ordner mit allen fertigen Clips im Explorer.")}>📂 Clip-Ordner</button>${viewsBtn()}</div>
+  ${pubLog()}${viewsLog()}
+  ${list.length?`<div class="grid clipgrid">${list.map(clipCard).join("")}</div>`:`<div class="card empty">Keine Clips in dieser Ansicht.</div>`}`;
+}
+function spark(v){if(v.length<2)return"";const w=260,h=40,m=Math.max(1,...v.map(x=>x.aufrufe));const pts=v.map((x,i)=>`${(i/(v.length-1)*w).toFixed(1)},${(h-x.aufrufe/m*(h-4)-2).toFixed(1)}`).join(" ");return `<svg class="spark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"${T("Verlauf der Aufrufe über die Tage.")}><polyline points="${pts}" fill="none" stroke="var(--g)" stroke-width="2.5" stroke-linejoin="round"/></svg>`}
+function clipCard(c){
+  const id=c.path.replace(/[^a-z0-9]/gi,"_"), k=camp(c.kampagne), si=STAT.findIndex(s=>s[0]===c.status);
+  const posted=c.uploads.some(u=>u.url), b=c.bewertung, draft=c.uploads.some(u=>u.plattform==="tiktok"&&!u.url&&!u.direkt);
+  return `<div class="card clip">
+  <div class="row between"><h4>${esc(title(c))}</h4>${b?`<span class="stars"${T("Viral-Potenzial laut Claude: "+b+" von 10. Am besten zuerst die Clips mit der höchsten Zahl posten.")}>🔥 ${b}/10</span>`:""}</div>
+  <div class="meta">${esc(c.source)} · ${esc(c.file)}${c.von!=null?` · ${tsec(c.von)}–${tsec(c.bis)}`:""}${k?` · ${esc(k.name)}`:""}</div>
+  ${c.reel?`<div class="meta" style="margin-top:4px"><span class="pill ok"${T("Story-Reel aus der neuen Engine: mehrere Momente zu einer Geschichte geschnitten.")}>🎬 Story-Reel · ${c.reel.laenge}s · ${c.reel.schnitte} Schnitte</span>${c.reel.warum?` <span${T("Warum Claude das Reel für stark hält"+(c.reel.risiko?"\n\nRisiko: "+c.reel.risiko:""))} class="help-i">?</span>`:""}</div>`:""}
+  <video controls preload="metadata" src="/media/${encodeURI(c.path)}"></video>
+  <div class="steps">${STAT.map(([s,l,tp],i)=>`<button class="${i<si?"done":i===si?"cur":""}" onclick="setClip('${c.path}',{status:'${s}'})"${T("Status: "+tp+" Klicken, um den Status von Hand zu setzen.")}>${i<si?"✓ ":""}${l}</button>`).join("")}</div>
+
+  <div class="sec ${posted?"ok":""}"><div class="hd"><span class="n">${posted?"✓":"1"}</span>Posten</div>
+   ${draft?`<div class="note y" style="margin-bottom:8px">📱 <b>TikTok-Entwurf wartet auf dem Handy.</b> TikTok erlaubt es nicht, Entwürfe im Browser zu öffnen, nur in der App:
+     <ol style="margin:6px 0 6px 18px;padding:0"><li>TikTok-App öffnen (Konto Chat Goes Insane)</li><li>Benachrichtigung bzw. <b>Posteingang</b>: „Bearbeitung fortsetzen“ antippen</li><li><b>Weiter</b> → Caption einfügen → <b>Posten</b></li></ol>
+     <div class="row">${c.caption?`<button class="btn s" onclick="navigator.clipboard.writeText(${esc(JSON.stringify(c.caption))});toast('Caption kopiert')"${T("Kopiert die Caption in die Zwischenablage des PCs. Aufs Handy z. B. per Notiz oder WhatsApp an dich selbst schicken.")}>📋 Caption kopieren</button>`:""}<button class="btn s" onclick="manualUp('tiktok','${c.path}')"${T("Entwurf nicht gefunden? Lade den Clip direkt im Browser über TikTok Studio hoch: Seite öffnet sich, Datei wird markiert, Caption ist kopiert.")}>↑ Lieber in TikTok Studio (PC)</button><button class="btn p s" onclick="refreshViews()"${T("Nachdem du in der App gepostet hast: holt den Link zum TikTok-Video automatisch über die offizielle Schnittstelle und trägt ihn ein. Läuft auch jeden Morgen automatisch.")}>🔗 Gepostet – Link holen</button></div></div>`:""}
+   ${pubBox(c,id,k)}
+   <details style="margin-top:8px"><summary class="meta"${T("Falls du lieber selbst in der App hochlädst: öffnet die Upload-Seite und zeigt die Datei im Explorer.")}>▸ Lieber selbst hochladen?</summary>
+    <div class="row" style="margin-top:8px"><button class="btn s" onclick="api('/api/reveal',{path:'${c.path}'})"${T("Zeigt die Clip-Datei im Explorer, damit du sie ins Upload-Fenster ziehen kannst.")}>📂 Datei zeigen</button>${Object.entries(UP).map(([p,[l,u]])=>`<button class="btn s" onclick="manualUp('${p}','${c.path}')"${T("Öffnet die Upload-Seite von "+l+", markiert die Datei im Explorer und kopiert die Caption in die Zwischenablage. Datei ins Fenster ziehen, Strg+V in die Beschreibung, posten."+(p==="tiktok"?" Bei bezahlten Kampagnen: Inhalt offenlegen → Branded Content.":""))}>↑ ${l}</button>`).join("")}</div>
+    ${c.caption?`<button class="btn s" style="margin-top:8px" onclick="navigator.clipboard.writeText(${esc(JSON.stringify(c.caption))});toast('Caption kopiert')"${T("Kopiert die fertige Caption mit Hashtags in die Zwischenablage.")}>📋 Caption kopieren</button>`:""}
+   </details></div>
+
+  <div class="sec ${posted?"ok":""}"><div class="hd"><span class="n">${posted?"✓":"2"}</span>Link eintragen & einreichen</div>
+   <div class="row"><input id="v_u${id}" placeholder="Link zum Post einfügen" style="flex:1 1 150px"${T("Nach dem Posten den Link zum Video hier einfügen. Beim direkten Veröffentlichen passiert das automatisch.")}><select id="v_p${id}"${T("Auf welcher Plattform der Post ist.")}>${Object.entries(UP).map(([p,[l]])=>`<option value="${p}">${l}</option>`).join("")}</select><button class="btn s" onclick="addUp('${c.path}','${id}')"${T("Speichert den Link. Der Status springt dann auf „Gepostet“.")}>Speichern</button></div>
+   ${c.uploads.length?`<div class="meta" style="margin-top:6px">${c.uploads.map(u=>u.url?`<a href="${esc(u.url)}" target="_blank" rel="noopener"${T("Öffnet den Post.")}>${esc(UP[u.plattform]?.[0]||u.plattform)} (${u.datum})</a>`:`<span${T("Entwurf liegt in der TikTok-App und ist noch nicht öffentlich. Der Link erscheint hier, sobald du in der App gepostet und „Link holen“ geklickt hast.")}>${esc(UP[u.plattform]?.[0]||u.plattform)}: Entwurf (${u.datum}), noch kein Link</span>`).join(" · ")}</div>`:""}
+   ${posted&&si<2?`<div class="note y" style="margin-top:8px">⏱ Innerhalb von <b>30 Minuten</b> nach dem Posten bei der Kampagne einreichen!<div class="row" style="margin-top:6px"><button class="btn p s" onclick="window.open('${esc(k&&k.link||"https://contentrewards.com/c/discover")}','_blank')"${T("Öffnet die Kampagne. Dort auf „Clip einreichen“ klicken und den Link einfügen.")}>Kampagne öffnen</button><button class="btn s" onclick="setClip('${c.path}',{status:'eingereicht'})"${T("Klicken, wenn du den Link bei der Kampagne eingereicht hast.")}>✓ Ist eingereicht</button></div></div>`:""}
+  </div>
+
+  <div class="sec"><div class="hd"><span class="n">3</span>Aufrufe</div>
+   <div class="row"><b style="font-size:20px">${fmt(c.aufrufe)}</b><span class="meta">Aufrufe</span><span style="flex:1"></span><input id="v_a${id}" type="number" min="0" placeholder="Zahl" style="width:90px"${T("Aktuelle Aufrufe von Hand eintragen, falls der automatische Abruf nicht klappt (z. B. bei Instagram).")}><button class="btn s" onclick="addViews('${c.path}','${id}')"${T("Speichert die eingetragene Zahl als heutigen Stand.")}>+ Eintragen</button></div>
+   ${spark(c.views)}
+   <div class="meta" style="margin-top:6px"${T("Aufrufe × Satz pro 1.000 minus 10 % Gebühr. Gezahlt wird erst ab der Mindestzahl an Aufrufen der Kampagne.")}>Geschätzt: <b style="color:var(--g)">$${earn(c).toFixed(2)}</b>${k?` · ${esc(k.cpm)} $ pro 1.000`:" · Kampagne zuordnen für eine Schätzung"}</div>
+  </div></div>`;
+}
+const PL=[["instagram","Instagram"],["tiktok","TikTok"],["youtube","YouTube Shorts"]];
+function pubBox(c,id,k){const V=S.verbindungen||{},any=PL.some(([p])=>V[p]&&V[p].verbunden);
+ const tags=((k&&k.regeln)||"").match(/#[\wäöüÄÖÜß]+/g)||[];
+ const done=new Set(c.uploads.map(u=>u.plattform));
+ const pj=lastJob("publish"),run=pj&&pj.status==="laeuft";
+ if(!any)return `<div class="meta">Direkt veröffentlichen geht erst, wenn unter <a href="#" onclick="setTab('conn');return false">Konten</a> eine Plattform verbunden ist.</div>`;
+ const cap=c.caption||((c.hook?c.hook+"\n\n":"")+tags.join(" "));
+ return `<details class="pubbox"><summary class="btn p"${T("Öffnet das Formular, um den Clip direkt über die offiziellen Schnittstellen zu posten. Es wird erst gepostet, wenn du unten bestätigst.")}>🚀 Veröffentlichen …</summary>
+ <div style="margin-top:10px">
+  <div class="meta" style="margin-bottom:4px">a) Wo posten? <b>(bewusst nichts vorausgewählt)</b></div>
+  <div class="row">${PL.map(([p,l])=>{const ok=V[p]&&V[p].verbunden;return `<label style="opacity:${ok?1:.45}"${T(ok?(done.has(p)?"Schon auf "+l+" gepostet. Nicht doppelt posten, das verbieten die Kampagnen.":"Haken setzen, um auf "+l+" ("+V[p].konto+") zu posten."+(p==="tiktok"?" TikTok landet als Entwurf in deiner App.":"")):l+" ist nicht verbunden (Reiter „Konten“).")}><input type="checkbox" id="p_${p}${id}" ${ok&&!done.has(p)?"":"disabled"} onchange="pubBtn('${id}')${p==="tiktok"?`;ttToggle('${id}',this.checked)`:""}"> ${l}${done.has(p)?' <span class="meta">✓ schon gepostet</span>':""}</label>`}).join("")}</div>
+  <div id="ttbox${id}" class="sec hidden" style="margin-top:10px;background:var(--panel3)"></div>
+  <div class="meta" style="margin:10px 0 4px">b) Titel (nur YouTube)</div>
+  <input id="c_tit${id}" value="${esc(c.hook||(c.caption||"").split("\n")[0].slice(0,95))}" style="width:100%"${T("Titel des YouTube-Shorts. Kurz, Englisch, mit dem wichtigsten Stichwort (z. B. Expedia).")}>
+  <div class="meta" style="margin:10px 0 4px">c) Caption mit Hashtags</div>
+  <textarea id="c_cap${id}"${T("Beschreibung unter dem Video. Pflicht-Hashtags und Erwähnungen der Kampagne müssen drinstehen, sonst wird der Clip abgelehnt.")}>${esc(cap)}</textarea>
+  ${k&&k.regeln?`<div class="note y" style="margin-top:6px">📌 Kampagnen-Regeln: ${esc(k.regeln)}</div>`:`<div class="meta">Kampagnen-Regeln beachten (Pflicht-Hashtags, Erwähnungen).</div>`}
+  <div class="row" style="margin-top:10px"><button class="btn p" id="pb${id}" disabled ${run?"data-run=1":""} onclick="publish('${c.path}','${id}',this)"${T("Erster Klick: zeigt, wohin gepostet wird. Zweiter Klick: postet wirklich. So passiert nichts aus Versehen.")}>${run?"Veröffentlicht gerade …":"Erst Plattform wählen"}</button>
+  <button class="btn ghost s" onclick="this.closest('details').open=false;render()"${T("Schließt das Formular, ohne etwas zu posten.")}>Abbrechen</button></div>
+ </div></details>`}
+// ---- TikTok-Teil des Formulars (nach TikTok Content Sharing Guidelines)
+const TT_PRIV={PUBLIC_TO_EVERYONE:"Öffentlich (alle)",MUTUAL_FOLLOW_FRIENDS:"Freunde",FOLLOWER_OF_CREATOR:"Follower",SELF_ONLY:"Nur ich (privat)"};
+let TTI=null;
+async function ttToggle(id,on){const box=$("#ttbox"+id);box.classList.toggle("hidden",!on);if(!on)return;const V=S.verbindungen.tiktok||{};
+ if(!V.direkt){box.innerHTML=`<div class="hd">🎵 TikTok</div><div class="meta">Landet als <b>Entwurf</b> in deiner TikTok-App (dort mit 2 Taps posten). Direkt-Posten kannst du unter <a href="#" onclick="setTab('conn');return false">Konten</a> freischalten.</div><input type="hidden" id="p_ttmode${id}" value="entwurf">`;return}
+ box.innerHTML=`<div class="hd">🎵 TikTok</div><span class="spin"></span> <span class="meta">Lade deine TikTok-Einstellungen …</span>`;
+ try{TTI=await api("/api/tiktok/creator")}catch(e){box.innerHTML=`<div class="hd">🎵 TikTok</div><div class="note r">TikTok-Einstellungen nicht abrufbar. Es wird als <b>Entwurf</b> hochgeladen.</div><input type="hidden" id="p_ttmode${id}" value="entwurf">`;return}
+ const dis=(k,l,tp)=>`<label${T(TTI[k]?"In deinen TikTok-Einstellungen deaktiviert. Ändern kannst du das nur in der TikTok-App.":tp)} style="opacity:${TTI[k]?.45:1}"><input type="checkbox" id="p_tt${k}${id}" ${TTI[k]?"disabled":""}> ${l}</label>`;
+ box.innerHTML=`<div class="hd">🎵 TikTok <span class="meta" style="font-weight:400">Posten als <b>${esc(TTI.creator_nickname||"")}</b> (@${esc(TTI.creator_username||"")})</span></div>
+  <div class="row"><label${T("Direkt: geht sofort online. Entwurf: landet in der TikTok-App, dort selbst posten.")}><input type="radio" name="p_ttm${id}" value="direkt" ${V.geprueft?"checked":""} onchange="ttMode('${id}')"> Direkt posten${V.geprueft?"":" (erst nach TikTok-Audit)"}</label><label${T("Landet als Entwurf in der TikTok-App.")}><input type="radio" name="p_ttm${id}" value="entwurf" ${V.geprueft?"":"checked"} onchange="ttMode('${id}')"> Als Entwurf</label></div>
+  <div id="p_ttd${id}">
+   <div class="meta" style="margin:8px 0 4px">Wer darf das Video sehen? <b>(Pflicht)</b></div>
+   <select id="p_ttpriv${id}" onchange="pubBtn('${id}')"${T("TikTok verlangt, dass du die Sichtbarkeit bei jedem Post selbst auswählst. Es gibt bewusst keine Voreinstellung.")}><option value="">– bitte auswählen –</option>${(TTI.privacy_level_options||[]).map(o=>`<option value="${o}">${TT_PRIV[o]||o}</option>`).join("")}</select>
+   <div class="meta" style="margin:8px 0 4px">Zuschauer dürfen:</div>
+   <div class="row">${dis("comment_disabled","Kommentieren","Erlaubt Kommentare unter dem Video.")}${dis("duet_disabled","Duett","Erlaubt anderen, ein Duett mit deinem Video zu machen.")}${dis("stitch_disabled","Stitch","Erlaubt anderen, Teile deines Videos in ihre einzubauen.")}</div>
+   <div class="meta" style="margin:8px 0 4px">Werbung offenlegen</div>
+   <label${T("Pflicht, wenn du für den Inhalt bezahlt wirst oder für eine Marke wirbst (z. B. Clipping-Kampagnen wie Expedia).")}><input type="checkbox" id="p_ttbc${id}" onchange="ttBrand('${id}')"> Dieses Video bewirbt eine Marke, ein Produkt oder eine Dienstleistung</label>
+   <div id="p_ttbcs${id}" class="hidden" style="margin:6px 0 0 22px">
+    <label${T("Du bewirbst dich selbst oder dein eigenes Business. Das Video bekommt das Label „Werbeinhalt“.")}><input type="checkbox" id="p_ttbo${id}" onchange="ttBrand('${id}')"> Deine Marke</label><br>
+    <label${T("Du wirst von einer fremden Marke bezahlt (z. B. Expedia über eine Kampagne). Das Video bekommt das Label „Bezahlte Partnerschaft“. Nicht mit „Nur ich“ kombinierbar.")}><input type="checkbox" id="p_ttbb${id}" onchange="ttBrand('${id}')"> Branded Content (bezahlte Partnerschaft)</label>
+    <div class="meta" id="p_ttbl${id}"></div></div>
+   <div class="meta" id="p_ttcons${id}" style="margin-top:8px"></div>
+  </div>`;ttBrand(id);ttMode(id)}
+function ttMode(id){const d=document.querySelector(`input[name=p_ttm${id}]:checked`).value==="direkt";$("#p_ttd"+id).classList.toggle("hidden",!d);pubBtn(id)}
+function ttBrand(id){const on=$("#p_ttbc"+id)?.checked,bo=$("#p_ttbo"+id),bb=$("#p_ttbb"+id);if(!bo)return;$("#p_ttbcs"+id).classList.toggle("hidden",!on);
+ const b1=on&&bo.checked,b2=on&&bb.checked,sel=$("#p_ttpriv"+id);
+ [...sel.options].forEach(o=>{if(o.value==="SELF_ONLY"){o.disabled=b2;if(b2&&sel.value==="SELF_ONLY")sel.value=""}});
+ $("#p_ttbl"+id).textContent=b2?"Label: „Bezahlte Partnerschaft“":b1?"Label: „Werbeinhalt“":on?"Bitte eine Option wählen.":"";
+ $("#p_ttcons"+id).innerHTML=`Mit dem Posten stimmst du TikToks <a href="https://www.tiktok.com/legal/page/global/music-usage-confirmation/en" target="_blank" rel="noopener">Music Usage Confirmation</a>${b2?` und der <a href="https://www.tiktok.com/legal/page/global/bc-policy/en" target="_blank" rel="noopener">Branded Content Policy</a>`:""} zu.`;pubBtn(id)}
+function ttOpts(id){const box=$("#ttbox"+id);if(!box||box.classList.contains("hidden"))return null;const h=$("#p_ttmode"+id);if(h)return {modus:"entwurf"};
+ const r=document.querySelector(`input[name=p_ttm${id}]:checked`);if(!r||r.value!=="direkt")return {modus:"entwurf"};
+ const bc=$("#p_ttbc"+id).checked;return {modus:"direkt",privacy_level:$("#p_ttpriv"+id).value,disable_comment:!$("#p_ttcomment_disabled"+id).checked,disable_duet:!$("#p_ttduet_disabled"+id).checked,disable_stitch:!$("#p_ttstitch_disabled"+id).checked,brand_organic_toggle:bc&&$("#p_ttbo"+id).checked,brand_content_toggle:bc&&$("#p_ttbb"+id).checked,_bcok:!bc||$("#p_ttbo"+id).checked||$("#p_ttbb"+id).checked}}
+function ttProblem(id){const o=ttOpts(id);if(!o||o.modus!=="direkt")return "";if(!o.privacy_level)return "TikTok: Sichtbarkeit wählen";if(!o._bcok)return "TikTok: Werbe-Art wählen";return ""}
+function manualUp(p,path){const c=S.clips.find(x=>x.path===path);window.open(UP[p][1],"_blank");api("/api/reveal",{path});if(c&&c.caption){navigator.clipboard.writeText(c.caption).then(()=>toast("Caption kopiert – Datei ins Fenster ziehen, Strg+V in die Beschreibung"),()=>{})}}
+function pubBtn(id){const b=$("#pb"+id);if(!b||b.dataset.run)return;const n=PL.filter(([p])=>$("#p_"+p+id)?.checked);const prob=n.some(x=>x[0]==="tiktok")?ttProblem(id):"";b.disabled=!n.length||!!prob;b.dataset.arm="";b.classList.remove("danger");b.textContent=!n.length?"Erst Plattform wählen":prob?prob:`Weiter: auf ${n.map(x=>x[1]).join(" + ")} posten`}
+async function publish(path,id,btn){const pl=PL.filter(([p])=>$("#p_"+p+id)?.checked);if(!pl.length)return toast("Bitte mindestens eine Plattform wählen",1);
+ if(!btn.dataset.arm){btn.dataset.arm="1";btn.classList.add("danger");btn.textContent=`✔ Ja, jetzt öffentlich auf ${pl.map(x=>x[1]).join(" + ")} posten`;clearTimeout(btn._t);btn._t=setTimeout(()=>pubBtn(id),8000);return}
+ const cap=$("#c_cap"+id).value,tit=$("#c_tit"+id).value;btn.disabled=true;
+ const tt=pl.some(x=>x[0]==="tiktok")?ttOpts(id):null;if(tt)delete tt._bcok;
+ await api("/api/publish",{path,plattformen:pl.map(x=>x[0]),caption:cap,titel:tit,tiktok:tt});
+ if(tt&&tt.modus==="direkt")toast("TikTok verarbeitet das Video. Es kann ein paar Minuten dauern, bis es auf deinem Profil erscheint.");document.querySelectorAll(".pubbox[open]").forEach(d=>d.open=false);toast("Wird veröffentlicht … Danach innerhalb 30 Min. bei der Kampagne einreichen!");await load()}
+async function setClip(path,p){await api("/api/clip",{path,...p});await load()}
+async function addUp(path,id){const url=$("#v_u"+id).value.trim();if(!url)return toast("Bitte den Link zum Post einfügen",1);if(!/^https?:\/\//.test(url))return toast("Das sieht nicht nach einem Link aus (muss mit https:// beginnen)",1);await api("/api/clip",{path,upload:{plattform:$("#v_p"+id).value,url}});toast("Link gespeichert. Jetzt bei der Kampagne einreichen!");document.activeElement.blur();await load()}
+async function addViews(path,id){const n=$("#v_a"+id).value;if(n===""||Number(n)<0)return toast("Bitte eine Zahl eintragen",1);await api("/api/clip",{path,aufrufe:n});toast("Aufrufe gespeichert");document.activeElement.blur();await load()}
+function pubLog(){const j=lastJob("publish");if(!j)return"";if(j.status==="laeuft")return `<div class="note g" style="margin-bottom:12px"><span class="spin"></span> ${esc(j.label)} … ${esc(j.log)}</div>`;
+ return `<div class="note ${j.status==="fertig"?"g":"r"}" style="margin-bottom:12px;white-space:pre-line"><b>Letztes Veröffentlichen</b> · ${esc(j.label)} (${new Date(j.started*1000).toLocaleTimeString("de-DE")}):\n${esc(j.log)}</div>`}
+
+// ================= TRENDS
+const SEARCH=[["YouTube (neueste)",q=>`https://www.youtube.com/results?search_query=${encodeURIComponent(q)}&sp=CAI%253D`,"Sucht auf YouTube, sortiert nach den neuesten Videos."],["TikTok",q=>`https://www.tiktok.com/search?q=${encodeURIComponent(q)}`,"Sucht auf TikTok."],["Twitch",q=>`https://www.twitch.tv/search?term=${encodeURIComponent(q)}`,"Sucht auf Twitch nach Streams und Clips."],["Google Trends",q=>`https://trends.google.com/trends/explore?date=now%207-d&q=${encodeURIComponent(q)}`,"Zeigt, wie stark das Thema in den letzten 7 Tagen gesucht wird."],["Content Rewards",q=>`https://contentrewards.com/c/discover`,"Öffnet die Kampagnen-Liste von Content Rewards."]];
+function trends(){
+  const TR=S.trends||{items:[]}, items=[...(TR.items||[])].sort((a,b)=>(b.potenzial||0)-(a.potenzial||0));
+  const j=lastJob("trends"),run=j&&j.status==="laeuft";
+  return `<h2>Trends & Ideen</h2><p class="sub">Was gerade viral geht und wo Clip-Potenzial steckt. Stand: <b>${TR.updated?new Date(TR.updated).toLocaleDateString("de-DE"):"–"}</b> · läuft automatisch jeden Morgen um 7:00</p>
+  <div class="card"><div class="search"><input id="q" placeholder="Suchbegriff, z. B. IShowSpeed, Kai Cenat, GTA 6 …" onkeydown="if(event.key==='Enter')goSearch(0)"${T("Begriff eingeben und rechts auswählen, wo gesucht werden soll. Enter sucht auf YouTube.")}>${SEARCH.map(([l,,tp],i)=>`<button class="btn s ${i?"":"p"}" onclick="goSearch(${i})"${T(tp)}>${l}</button>`).join("")}</div>
+  <div class="row mt"><button class="btn p" ${run?"disabled":""} onclick="refreshTrends()"${T("Startet den Trend-Check sofort, statt bis morgen 7:00 zu warten. Claude recherchiert dafür im Web (ca. 3–10 Min.).")}>${run?'<span class="spin"></span> Claude recherchiert … (ca. 3–10 Min.)':"🔄 Trends jetzt checken"}</button>${j&&!run?`<span class="meta">Letzter Lauf: ${j.status==="fertig"?"✅ "+esc(j.log):"⚠ Fehler – "+esc(j.log.slice(-200))}</span>`:""}</div></div>
+  ${radarCard()}${stilCard()}
+  ${vorschlaegeCard()}
+  <div class="grid clipgrid mt">${items.map(t=>`<div class="card trend"><div class="row between" style="align-items:flex-start"><b style="font-size:16px">${esc(t.titel)}</b><span class="stars"${T("Clip-Potenzial von 1 bis 5 Sternen.")}>${"★".repeat(t.potenzial||0)}${"☆".repeat(5-(t.potenzial||0))}</span></div>
+   <div>${(t.kategorie?[t.kategorie]:[]).concat(t.plattformen||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join("")}</div>
+   <div>${esc(t.warum)}</div>${t.wer&&t.wer.length?`<div class="meta"><b>Wen clippen:</b> ${t.wer.map(esc).join(", ")}</div>`:""}
+   ${t.hinweis?`<div class="note y">${esc(t.hinweis)}</div>`:""}
+   <div class="row">${kampBtns(t)}${stilBtn((t.wer&&t.wer[0])||(t.suche&&t.suche[0])||t.titel)}</div>
+   <div class="row">${(t.suche||[]).map(q=>`<button class="btn s" onclick="openSearch(${esc(JSON.stringify(q))})"${T("Sucht diesen Begriff auf YouTube (neueste zuerst).")}>🔎 ${esc(q)}</button>`).join("")}${t.quelle?`<a class="meta" href="${esc(t.quelle)}" target="_blank" rel="noopener"${T("Öffnet den Artikel, aus dem der Trend stammt.")}>Quelle</a>`:""}</div></div>`).join("")||`<div class="card empty">Noch keine Trends.</div>`}</div>
+  <p class="note y mt">⚖ Ein Trend heißt nicht, dass du das Material nutzen darfst. Clips nur aus <b>Kampagnen mit Freigabe</b> oder von Creatorn mit offiziellem Clipping-Programm.</p>${kampModal()}`;
+}
+// ---- Autopilot
+function autopilotCard(){const A=S.autopilot||{},on=!!A.an,pl=A.plattformen||["instagram","youtube"],tg=(S.verbindungen.telegram||{}).verbunden;
+ const heute=(A.posts||[]).filter(p=>p.datum===S.today).length, max=A.max_pro_tag||2;
+ return `<div class="card mt" style="border-color:${on?"var(--gline)":"var(--line)"}"><div class="row between"><h3>🤖 Autopilot ${on?'<span class="pill ok">AN</span>':'<span class="pill erstellt">AUS</span>'}</h3>
+  <div class="row"><button class="btn s" onclick="api('/api/autopilot/jetzt').then(()=>toast('Autopilot-Lauf gestartet – Ergebnis erscheint unten im Protokoll.'))"${T("Startet sofort einen Lauf (Radar, Stil, Produktion, Posten falls im Zeitfenster), statt auf die nächste halbe Stunde zu warten.")}>▶ Jetzt laufen lassen</button>
+  <button class="btn ${on?"":"p"}" onclick="apToggle(this)"${T(on?"Schaltet den Autopilot aus. Nichts wird mehr automatisch gepostet.":"Schaltet den Autopilot ein: Alle 30 Min. sucht er virale Trends, analysiert ihren Stil, schneidet Story-Reels aus deinem freigegebenen Material und postet die besten automatisch auf den gewählten Plattformen – im Zeitfenster und höchstens so oft wie eingestellt. Erster Klick fragt nach.")}>${on?"⏸ Ausschalten":"▶ Einschalten"}</button></div></div>
+  <div class="meta">Heute gepostet: <b>${heute}/${max}</b>${A.letzter_lauf?` · letzter Lauf ${new Date(A.letzter_lauf).toLocaleString("de-DE",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"})}`:""}${tg?" · 📲 Telegram verbunden":` · <a href="#" onclick="setTab('konten');return false" style="color:var(--warn)">⚠ Telegram noch nicht verbunden – Benachrichtigung nur am PC</a>`}</div>
+  <div class="row mt" style="flex-wrap:wrap;gap:14px">
+   <label${T("Wo der Autopilot selbst postet. TikTok geht ohne App-Prüfung nicht automatisch – dafür bekommst du das Video per Telegram.")}>Plattformen: ${["instagram","youtube"].map(p=>`<label style="margin-left:8px"><input type="checkbox" ${pl.includes(p)?"checked":""} onchange="apPl('${p}',this.checked)"> ${p==="instagram"?"Instagram":"YouTube"}</label>`).join("")}</label>
+   <label${T("Höchstens so viele Reels pro Tag und Plattform. Weniger, aber bessere Reels wirken besser als Masse.")}>Max. pro Tag <select onchange="apSet({max_pro_tag:+this.value})">${[1,2,3,4].map(n=>`<option ${n===max?"selected":""}>${n}</option>`).join("")}</select></label>
+   <label${T("Nur Reels mit mindestens diesem Viral-Score (von Claude, 1–10) werden automatisch gepostet.")}>Mindest-Score <select onchange="apSet({min_score:+this.value})">${[6,7,8,9].map(n=>`<option ${n===(A.min_score||8)?"selected":""}>${n}</option>`).join("")}</select></label>
+   <label${T("Uhrzeiten, in denen gepostet werden darf. Wichtig: Expedia & Co. verlangen das Einreichen innerhalb von 30 Min. – also nur Zeiten, in denen du aufs Handy schauen kannst. Format 17:00-23:30, mehrere mit Komma.")}>Zeitfenster <input value="${esc((A.fenster||["17:00-23:30"]).join(", "))}" style="width:150px" onchange="apSet({fenster:this.value.split(',').map(x=>x.trim()).filter(x=>/^\\d\\d:\\d\\d-\\d\\d:\\d\\d$/.test(x))})"></label>
+   <label${T("Mindestabstand zwischen zwei automatischen Posts.")}>Abstand <select onchange="apSet({abstand_h:+this.value})">${[2,3,4,6].map(n=>`<option ${n===(A.abstand_h||3)?"selected":""} value="${n}">${n} h</option>`).join("")}</select></label></div>
+  ${(A.log||[]).length?`<details class="mt"><summary class="meta" style="cursor:pointer">Protokoll (${A.log.length})</summary><div class="meta" style="white-space:pre-line;margin-top:6px">${A.log.slice(0,15).map(esc).join("\n")}</div></details>`:""}
+  <p class="meta" style="margin-top:8px">Der Autopilot nutzt nur Quellvideos mit bestätigten Rechten und aktiver Kampagne. Kampagnen <b>beitreten und einreichen</b> machst du – dafür gibt es keine offizielle Schnittstelle; du bekommst nach jedem Post sofort Link + Frist.</p></div>`}
+let apArm=0;
+async function apToggle(b){const on=!!(S.autopilot||{}).an;if(!on&&Date.now()-apArm>8000){apArm=Date.now();b.textContent="✔ Ja, Autopilot einschalten";b.classList.add("danger");return}
+ await apSet({an:!on});toast(on?"Autopilot aus":"Autopilot an – nächster Lauf spätestens in 30 Min.")}
+async function apSet(o){await api("/api/autopilot",o);await load();render(true)}
+function apPl(p,on){let pl=[...((S.autopilot||{}).plattformen||["instagram","youtube"])].filter(x=>x!==p);if(on)pl.push(p);apSet({plattformen:pl})}
+// ---- Telegram
+function telegramCard(){const v=(S.verbindungen||{}).telegram||{};
+ return `<div class="card mt"><h3>📲 Benachrichtigungen aufs Handy (Telegram)</h3>
+ ${v.verbunden?`<p>✅ Verbunden mit <b>${esc(v.bot)}</b>. Nach jedem automatischen Post bekommst du das Video, die Caption (für TikTok) und den Einreich-Link mit Frist.</p>
+  <div class="row"><button class="btn s" onclick="api('/api/telegram',{test:true}).then(()=>toast('Testnachricht verschickt'))"${T("Schickt eine Testnachricht an dein Handy und eine Windows-Meldung.")}>Test senden</button><button class="btn s" onclick="disc('telegram',this)"${T("Trennt den Bot. Erster Klick fragt nach.")}>Trennen</button></div>`
+ :`<ol class="meta" style="line-height:1.8"><li>In Telegram <b>@BotFather</b> öffnen → <code>/newbot</code> → Namen wählen (z. B. Meine ClipZentrale) → den <b>Token</b> kopieren.</li>
+   <li>Token hier einfügen → <b>Speichern</b>.</li><li>In Telegram deinen neuen Bot öffnen und <b>Start</b> drücken.</li><li>Hier auf <b>Chat suchen</b> klicken → du bekommst eine Bestätigung aufs Handy.</li></ol>
+  <div class="row">${v.wartet?`<span class="meta">Bot ${esc(v.bot)} gespeichert – jetzt im Bot „Start“ drücken, dann:</span><button class="btn p" onclick="tgFind()">🔎 Chat suchen</button>`
+   :`<input id="tg_tok" type="password" placeholder="Bot-Token von @BotFather" autocomplete="off" style="width:320px"${T("Bleibt nur auf diesem PC (.verbindungen). Nie im Chat weitergeben.")}><button class="btn p" onclick="tgSave()">Speichern</button>`}</div>`}
+ <p class="meta" style="margin-top:8px">Zusätzlich kommt immer eine Windows-Meldung rechts unten.</p></div>`}
+async function tgSave(){const tok=$("#tg_tok").value.trim();if(!tok)return toast("Bitte den Token einfügen",1);const r=await api("/api/telegram",{token:tok});toast(r.verbunden?"✅ Telegram verbunden":"Gespeichert. Jetzt im Bot „Start“ drücken und dann „Chat suchen“.");await load();render(true)}
+async function tgFind(){const r=await api("/api/telegram",{});toast(r.verbunden?"✅ Verbunden – schau aufs Handy":"Noch keine Nachricht gefunden. Im Bot „Start“ drücken und nochmal versuchen.",!r.verbunden);await load();render(true)}
+// ---- Viral-Radar + Stil-Analyse
+const skey=s=>String(s||"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60);
+let SOPEN=null;
+function stilJob(b){return (S.jobs||[]).find(j=>j.kind==="stil"&&j.label==="Stil-Analyse: "+b)}
+function stilBtn(b){if(!b)return"";const p=((S.stil||{}).profile||[]).find(x=>x.key===skey(b)),j=stilJob(b),run=j&&j.status==="laeuft",bj=esc(JSON.stringify(b));
+ if(run)return `<button class="btn s" disabled><span class="spin"></span> Analysiere Stil „${esc(b)}“ …</button>`;
+ return (p?`<button class="btn s" onclick="SOPEN='${p.key}';render(true)"${T("Zeigt Punkt für Punkt, wie die gerade viralsten Shorts zu „"+b+"“ geschnitten sind und wie wir es nachbauen.")}>🎨 Stil „${esc(b)}“ ansehen</button>`:"")+
+  `<button class="btn s" onclick="stilRun(${bj})"${T("Lädt die aktuell am schnellsten wachsenden Shorts zu „"+b+"“ (nur zur Analyse, werden danach gelöscht), misst Schnitt-Tempo, Hook, Untertitel, Layout, Sound und lässt Claude daraus ein Rezept bauen, das die Schnitt-Engine automatisch nutzt. Ca. 3–6 Min.")}>${p?"🔄":"🎨 Stil analysieren"}</button>`}
+async function stilRun(b){await api("/api/stil",{begriff:b});toast("Stil-Analyse läuft (3–6 Min.). Danach nutzt die Schnitt-Engine das neue Rezept automatisch.");await load()}
+function radarCard(){const R=(S.stil||{}).radar,j=(S.jobs||[]).find(x=>x.kind==="radar"),run=j&&j.status==="laeuft";
+ const def=(R&&R.begriffe||["IShowSpeed"]).join(", ");
+ return `<div class="card mt"><div class="row between"><h3>⚡ Viral-Radar <span class="meta">– was JETZT wächst (YouTube Shorts, Aufrufe pro Stunde)</span></h3><span class="meta">${R?`Stand ${new Date(R.zeit).toLocaleString("de-DE",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"})} · letzte ${R.stunden} h`:""}</span></div>
+ <div class="row"><input id="rad_b" value="${esc(def)}" style="width:320px"${T("Bis zu 3 Begriffe, mit Komma getrennt (Streamer, Spiel, Thema). Jeder Begriff kostet 100 von 10.000 täglichen YouTube-Einheiten.")}><button class="btn p s" ${run?"disabled":""} onclick="radarRun()"${T("Holt die am schnellsten wachsenden Shorts der letzten 12 Stunden über die offizielle YouTube-Schnittstelle. Der Autopilot macht das alle 3 Stunden selbst.")}>${run?'<span class="spin"></span> sucht …':"⚡ Jetzt scannen"}</button></div>
+ ${R&&R.videos.length?`<div style="overflow-x:auto;margin-top:8px"><table><tr><th${T("Aufrufe geteilt durch Stunden seit dem Upload – das beste Maß dafür, was gerade abgeht.")}>Aufrufe/h</th><th>Aufrufe</th><th>Alter</th><th>Länge</th><th${T("Likes pro 100 Aufrufe. Über 3 % ist sehr gut.")}>Likes</th><th>Video</th><th>Hashtags</th></tr>
+  ${R.videos.slice(0,10).map(v=>`<tr><td style="color:var(--g);font-weight:800">${fmt(v.pro_stunde)}</td><td>${fmt(v.aufrufe)}</td><td>${v.alter_h} h</td><td>${v.laenge}s</td><td>${v.like_quote}%</td><td><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.titel.slice(0,60))}</a><div class="meta">${esc(v.kanal)} · ${esc(v.begriff||"")}</div></td><td class="meta">${esc((v.hashtags||[]).slice(0,5).join(" "))}</td></tr>`).join("")}</table></div>`:`<div class="empty">Noch kein Scan.</div>`}
+ <p class="meta">TikTok und Instagram bieten keine offizielle Trend-Schnittstelle – YouTube Shorts ist der messbare Frühindikator; dieselben Themen laufen meist parallel auf TikTok.</p></div>`}
+async function radarRun(){const b=$("#rad_b").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,3);await api("/api/radar",{begriffe:b,stunden:12});toast("Radar läuft (~10 Sek.)");await load()}
+function stilCard(){const P=(S.stil||{}).profile||[];
+ return `<div class="card mt"><h3>🎨 Stil-Rezepte <span class="meta">– so sind die viralsten Shorts gerade geschnitten (wird beim Schneiden automatisch angewendet)</span></h3>
+ ${P.length?P.map(p=>`<div class="sec" style="margin-top:8px"><div class="row between"><b>${esc(p.begriff)}</b><span class="meta">${new Date(p.zeit).toLocaleString("de-DE",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"})} · ${(p.videos||[]).length} Videos analysiert</span></div>
+  <div style="margin:6px 0">${esc(p.zusammenfassung||"")}</div><div class="row"><button class="btn p s" onclick="SOPEN='${p.key}';render(true)">Punkt für Punkt ansehen</button>${stilBtn(p.begriff)}</div></div>`).join("")
+ :`<div class="empty">Noch keine Analyse. Klick bei einem Trend auf „🎨 Stil analysieren“.</div>`}${stilModal()}</div>`}
+function stilModal(){if(!SOPEN)return"";const p=((S.stil||{}).profile||[]).find(x=>x.key===SOPEN);if(!p)return"";const r=p.rezept||{};
+ return `<div onclick="if(event.target===this){SOPEN=null;render(true)}" style="position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:50;display:grid;place-items:center;padding:20px">
+ <div class="card" style="width:min(1200px,96vw);max-height:88vh;overflow:auto"><div class="row between"><h3 style="margin:0">🎨 Stil-Analyse: ${esc(p.begriff)}</h3><button class="btn s" onclick="SOPEN=null;render(true)">✕</button></div>
+ <p>${esc(p.zusammenfassung||"")}</p>
+ <table><tr><th>Bereich</th><th>Beobachtung</th><th>Beleg</th><th>So bauen wir es nach</th></tr>${(p.punkte||[]).map(x=>`<tr style="vertical-align:top"><td><span class="pill ok">${esc(x.bereich)}</span></td><td>${esc(x.beobachtung)}</td><td class="meta">${esc(x.beleg||"")}</td><td>${esc(x.nachbauen)}</td></tr>`).join("")}</table>
+ <div class="grid two mt"><div class="sec"><b>Titel-Formeln</b>${(p.titel_formeln||[]).map(x=>`<div class="chip" style="display:block;margin-top:4px;cursor:pointer" onclick="navigator.clipboard.writeText(this.textContent);toast('kopiert')">${esc(x)}</div>`).join("")}</div>
+ <div class="sec"><b>Hashtags</b><div style="margin-top:4px">${(p.hashtags||[]).map(h=>`<span class="chip">${esc(h)}</span>`).join("")}</div>
+ <b style="display:block;margin-top:10px">Rezept für die Schnitt-Engine</b><div class="meta" style="margin-top:4px">Länge ${esc(JSON.stringify(r.laenge_s))} s · Bildwechsel alle ${r.schnitt_alle_s} s · ${r.woerter_pro_untertitel} Wörter/Untertitel · Highlight <span style="color:${esc(r.highlight_farbe||"#fff")}">■ ${esc(r.highlight_farbe||"")}</span> · Layout ${esc(r.layout||"")} · max. Pause ${r.pausen_max_s} s · Cold Open ${r.cold_open?"ja":"nein"} · Loop ${r.loop_ende?"ja":"nein"}</div></div></div>
+ <h4 class="mt">Analysierte Videos</h4><table><tr><th>Video</th><th>Aufrufe/h</th><th>Länge</th><th>Schnitte</th><th>Bildwechsel alle</th><th>Worte/s</th><th>Erste 3 Sekunden</th></tr>${(p.videos||[]).map(v=>{const m=v.messung||{};return `<tr><td><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc((v.titel||"").slice(0,50))}</a><div class="meta">${esc(v.kanal||"")}</div></td><td>${fmt(v.pro_stunde)}</td><td>${m.dauer}s</td><td>${m.schnitte}</td><td>${m.schnitt_alle_s}s</td><td>${m.worte_pro_s}</td><td class="meta">${esc(m.erste_3s||"")}</td></tr>`}).join("")}</table>
+ </div></div>`}
+let KOPEN=null;
+const kkey=t=>String(t||"").replace(/\s+/g," ").trim().toLowerCase().slice(0,120);
+function kampJob(t){return (S.jobs||[]).find(j=>j.kind==="kamp:"+kkey(t))}
+function kampBtns(t){const r=(S.kampsuche||{})[kkey(t.titel)],j=kampJob(t.titel),run=j&&j.status==="laeuft",tj=esc(JSON.stringify(t.titel));
+ if(run)return `<button class="btn s" onclick="kampOpen(${tj})"${T("Claude sucht gerade im Web nach bezahlten Clipping-Kampagnen zu diesem Trend. Klicken zeigt den Fortschritt.")}><span class="spin"></span> Claude sucht Kampagnen …</button>`;
+ if(r)return `<button class="btn p s" onclick="kampOpen(${tj})"${T("Zeigt die gefundenen Kampagnen nebeneinander: Bezahlung, Regeln, Eignung und direkter Link. Gesucht am "+new Date(r.datum).toLocaleDateString("de-DE")+".")}>💰 ${r.liste.length?r.liste.length+" Kampagne"+(r.liste.length>1?"n vergleichen":" ansehen"):"Suchergebnis ansehen"}</button><button class="btn s" onclick="kampSearch(${tj})"${T("Sucht noch einmal frisch – Kampagnen ändern sich oft täglich (Budget leer, neue Kampagnen).")}>🔄</button>`;
+ return `<button class="btn p s" onclick="kampSearch(${tj})"${T("Claude sucht im Web (Content Rewards, Whop, offizielle Clipping-Programme) nach Kampagnen, die für Clips zu diesem Trend bezahlen, und vergleicht sie übersichtlich. Dauert ca. 2–8 Minuten.")}>💰 Zahlende Kampagnen suchen</button>`}
+async function kampSearch(titel){try{await api("/api/trends/kampagnen",{titel})}catch(e){return}KOPEN=titel;toast("Claude sucht Kampagnen – das Ergebnis erscheint hier automatisch.");await load();render(true)}
+function kampOpen(titel){KOPEN=titel;render(true)}
+function kampClose(){KOPEN=null;render(true)}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&KOPEN)kampClose()});
+async function kampTake(i){const r=S.kampsuche[kkey(KOPEN)],k=r.liste[i];
+ await api("/api/campaign",{name:k.name,plattform:k.anbieter,cpm:parseFloat(String(k.cpm).replace(",","."))||0,regeln:k.regeln+(k.min_aufrufe?" · Min. Aufrufe: "+k.min_aufrufe:""),link:k.url,status:"aktiv"});
+ toast("„"+k.name+"“ in deine Kampagnen übernommen");await load();render(true)}
+function kampModal(){if(!KOPEN)return"";const key=kkey(KOPEN),r=(S.kampsuche||{})[key],j=kampJob(KOPEN),run=j&&j.status==="laeuft",tj=esc(JSON.stringify(KOPEN));
+ const camps=S.campaigns||[],have={has:u=>{const k=r&&r.liste.find(x=>x.url===u);return camps.some(c=>c.link===u||(k&&c.name&&(kkey(k.name).includes(kkey(c.name).replace(/\s*\(.*\)$/,""))||kkey(c.name).includes(kkey(k.name)))))}};
+ let body;
+ if(run)body=`<div class="note g"><span class="spin"></span> Claude durchsucht gerade Content Rewards, Whop und offizielle Clipping-Programme (ca. 2–8 Min.).<br>Du kannst das Fenster schließen und weiterarbeiten – das Ergebnis wird gespeichert und hier angezeigt.</div>`;
+ else if(j&&j.status==="fehler"&&!r)body=`<div class="note r">⚠ Die Suche ist fehlgeschlagen: ${esc((j.log||"").slice(-300))}</div>`;
+ else if(!r)body=`<div class="empty">Für diesen Trend wurde noch nicht gesucht.</div>`;
+ else if(!r.liste.length)body=`<div class="note y">Keine passende bezahlte Kampagne gefunden. Ohne Kampagne bitte <b>nicht</b> clippen (keine Freigabe).</div>`;
+ else body=`<div style="overflow-x:auto"><table><thead><tr><th>Kampagne</th><th${T("Bezahlung pro 1.000 Aufrufe in US-Dollar.")}>$ / 1K</th><th${T("Wie viel Geld die Kampagne noch (oder insgesamt) auszahlt. Ist es fast leer, lohnt sich die Kampagne kaum noch.")}>Budget</th><th${T("Ab so vielen Aufrufen wird ein Clip bezahlt.")}>Min. Aufrufe</th><th>Plattformen</th><th${T("Wie gut die Kampagne zu dir passt: Thema, Englisch, deine Plattformen, anfängerfreundlich, Bezahlung.")}>Eignung</th><th>Pro / Contra</th><th></th></tr></thead><tbody>
+  ${r.liste.map((k,i)=>{const top=r.empfehlung&&kkey(r.empfehlung)===kkey(k.name),en=/engl/i.test(k.sprache||"");return `<tr style="vertical-align:top${top?";background:var(--gsoft)":""}">
+   <td><b>${esc(k.name)}</b>${top?` <span class="pill ok"${T("Claudes Empfehlung für dich – Begründung steht unten im Fazit.")}>⭐ Empfehlung</span>`:""}<div class="meta">${esc(k.anbieter)}${k.sprache?` · <span style="color:${en?"inherit":"var(--warn)"}">${esc(k.sprache)}</span>`:""}${k.stand?` · Stand: ${esc(k.stand)}`:""}</div>${k.regeln?`<div class="meta" style="margin-top:4px;max-width:320px">📋 ${esc(k.regeln)}</div>`:""}${k.hinweis?`<div class="meta" style="color:var(--warn);max-width:320px">⚠ ${esc(k.hinweis)}</div>`:""}</td>
+   <td style="font-weight:800;color:var(--g);white-space:nowrap">${k.cpm?"$"+esc(String(k.cpm).replace(/^\$/,"")):"<span class='meta'>?</span>"}</td>
+   <td>${esc(k.budget)||"<span class='meta'>?</span>"}</td><td>${esc(k.min_aufrufe)||"<span class='meta'>?</span>"}</td>
+   <td>${(k.plattformen||[]).map(p=>`<span class="chip">${esc(p)}</span>`).join("")}</td>
+   <td style="white-space:nowrap;color:var(--g)">${"●".repeat(k.passt)}<span style="color:var(--line)">${"●".repeat(5-k.passt)}</span></td>
+   <td style="max-width:260px">${k.vorteil?`<div>✅ ${esc(k.vorteil)}</div>`:""}${k.nachteil?`<div class="meta">➖ ${esc(k.nachteil)}</div>`:""}</td>
+   <td style="white-space:nowrap"><a class="btn p s" href="${esc(k.url)}" target="_blank" rel="noopener"${T("Öffnet die Kampagne direkt beim Anbieter. Dort beitreten und die Regeln genau lesen.")}>Zur Kampagne ↗</a><br>${have.has(k.url)?`<span class="meta"${T("Steht schon in deinem Reiter Kampagnen.")}>✓ übernommen</span>`:`<button class="btn s" style="margin-top:6px" onclick="kampTake(${i})"${T("Trägt die Kampagne mit Bezahlung, Regeln und Link in deinen Reiter „Kampagnen“ ein, damit Clips und Einnahmen ihr zugeordnet werden.")}>＋ Übernehmen</button>`}</td></tr>`}).join("")}</tbody></table></div>`;
+ return `<div onclick="if(event.target===this)kampClose()" style="position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:50;display:grid;place-items:center;padding:20px">
+ <div class="card" style="width:min(1200px,96vw);max-height:88vh;overflow:auto">
+  <div class="row between" style="align-items:flex-start"><div><h3 style="margin:0">💰 Zahlende Kampagnen</h3><div class="meta">Trend: <b>${esc(KOPEN)}</b>${r?` · gesucht am ${new Date(r.datum).toLocaleDateString("de-DE")}${r.zeit?", "+r.zeit+" Uhr":""}`:""}</div></div>
+  <div class="row">${run?"":`<button class="btn s" onclick="kampSearch(${tj})"${T("Startet eine frische Suche. Budgets und Kampagnen ändern sich schnell.")}>🔄 Neu suchen</button>`}<button class="btn s" onclick="kampClose()"${T("Schließen (oder Esc). Das Ergebnis bleibt gespeichert.")}>✕</button></div></div>
+  <div class="mt">${body}</div>
+  ${r&&r.fazit&&!run?`<div class="note g mt"><b>Claudes Fazit:</b> ${esc(r.fazit)}</div>`:""}
+  <p class="meta mt">Angaben aus öffentlichen Seiten, ohne Gewähr – vor dem Clippen immer die Regeln direkt in der Kampagne prüfen (Budget, Sprache, Plattformen, Einreichfrist).</p>
+ </div></div>`}
+function lastJob(kind){return (S.jobs||[]).find(j=>j.kind===kind)}
+function vorschlaegeCard(){const TR=S.trends||{},V=[...(TR.vorschlaege||[])].sort((a,b)=>a.prioritaet-b.prioritaet);
+ const stand=TR.updated?`Stand ${new Date(TR.updated).toLocaleDateString("de-DE")}${TR.zeit?", "+TR.zeit+" Uhr":""}`:"";
+ const old=TR.updated&&TR.updated<S.today;
+ return `<div class="card mt"><div class="row between"><h3>💡 Clip-Ideen für heute</h3><span class="meta"${T("Kommt automatisch jeden Morgen um 7:00 aus dem Trend-Check."+(S.auto&&S.auto.letzter?" Letzter Auto-Lauf: "+S.auto.letzter:""))}>${stand}${old?" · ⚠ nicht von heute":""}</span></div>
+ ${V.length?`<div class="grid clipgrid" style="margin-top:6px">${V.map(v=>`<div class="sec">
+  <div class="row between"><b>${esc(v.titel)}</b><span class="pill ${v.prioritaet===1?"ok":v.prioritaet===2?"warn":"erstellt"}"${T("Priorität: Top = zuerst machen.")}>${v.prioritaet===1?"Top":v.prioritaet===2?"Gut":"Optional"}</span></div>
+  <div style="margin:6px 0">${esc(v.idee)}</div>
+  <div class="meta"><b>Material:</b> ${esc(v.material)}</div>
+  ${v.hooks&&v.hooks.length?`<div style="margin-top:6px">${v.hooks.map(h=>`<span class="chip" style="cursor:pointer" onclick="navigator.clipboard.writeText(this.textContent);toast('Hook kopiert')"${T("Klicken kopiert den Hook-Text.")}>${esc(h)}</span>`).join("")}</div>`:""}
+  <div class="meta" style="margin-top:6px">${v.plattform?`📱 ${esc(v.plattform)} · `:""}${esc(v.warum)}</div></div>`).join("")}</div>`
+ :`<div class="empty">Noch keine Ideen. Sie kommen beim nächsten Trend-Check.</div>`}</div>`}
+async function refreshTrends(){await api("/api/trends/refresh");toast("Claude checkt jetzt die Trends. Das dauert ein paar Minuten.");await load()}
+async function refreshViews(){await api("/api/views/refresh");toast("Aufrufe werden abgerufen …");await load()}
+function viewsBtn(){const j=lastJob("views"),run=j&&j.status==="laeuft";return `<button class="btn s" ${run?"disabled":""} onclick="refreshViews()"${T("Holt die aktuellen Aufrufe aller geposteten Clips automatisch (YouTube und TikTok über die Schnittstelle, Instagram falls möglich).")}>${run?'<span class="spin"></span> Rufe ab …':"🔄 Aufrufe abrufen"}</button>`}
+function viewsLog(){const j=lastJob("views");if(!j||j.status==="laeuft")return"";return `<div class="note" style="margin-bottom:12px;white-space:pre-line"><b>Letzter Aufrufe-Abruf (${new Date(j.started*1000).toLocaleTimeString("de-DE")}):</b> ${esc(j.log)}</div>`}
+function goSearch(i){const q=$("#q").value.trim();if(!q&&i!==4)return toast("Bitte einen Suchbegriff eingeben",1);window.open(SEARCH[i][1](q),"_blank")}
+function openSearch(q){window.open(SEARCH[0][1](q),"_blank")}
+
+// ================= KAMPAGNEN
+function camps(){
+  return `<h2>Kampagnen</h2><p class="sub">Wer zahlt wie viel pro 1.000 Aufrufe und welche Regeln gelten. Wird für Rechte, Captions und die Einnahmen-Schätzung genutzt.</p>
+  <div class="grid two"><div class="card"><h3>Deine Kampagnen</h3>${S.campaigns.length?`<table><tr><th>Kampagne</th><th>$/1.000</th><th>Ende</th><th>Status</th><th></th></tr>${S.campaigns.map(c=>`<tr><td><b>${esc(c.name)}</b><div class="meta">${esc(c.plattform||"")}${c.regeln?" · "+esc(c.regeln):""}</div>${c.link?`<a class="meta" href="${esc(c.link)}" target="_blank" rel="noopener"${T("Öffnet die Kampagnenseite.")}>Link</a>`:""}</td><td>${esc(c.cpm)}</td><td>${esc(c.ende||"–")}</td>
+   <td><select onchange="api('/api/campaign',{id:'${c.id}',status:this.value}).then(load)"${T("Status der Kampagne. Beendete Kampagnen zahlen nichts mehr.")}>${["aktiv","pausiert","beendet"].map(s=>`<option ${s===(c.status||"aktiv")?"selected":""}>${s}</option>`).join("")}</select></td>
+   <td><button class="btn s" onclick="delCamp('${c.id}',this)"${T("Entfernt die Kampagne aus der Liste. Erster Klick fragt nach, zweiter löscht.")}>Löschen</button></td></tr>`).join("")}</table>`:`<div class="empty">Noch keine Kampagne. Rechts eine anlegen.</div>`}</div>
+  <div class="card"><h3>Neue Kampagne</h3>
+   <div class="grid" style="margin-top:10px"><input id="f_cn" placeholder="Name (z. B. Expedia x IShowSpeed)"${T("Name der Kampagne, so wie auf Content Rewards.")}><select id="f_cp"${T("Wo die Kampagne läuft.")}><option>Content Rewards</option><option>Whop</option><option>Direkt vom Creator</option><option>Sonstige</option></select>
+   <input id="f_cc" type="number" step="0.05" placeholder="Bezahlung in $ pro 1.000 Aufrufe"${T("Steht auf der Kampagnenseite als „Pro 1K Aufrufe“, z. B. 1.00.")}><input id="f_ce" type="date"${T("Enddatum der Kampagne (optional).")}><input id="f_cl" placeholder="Link zur Kampagne"${T("Link zur Kampagnenseite. Wird beim Einreichen-Knopf genutzt.")}><textarea id="f_cr" placeholder="Regeln (Pflicht-Hashtags, Erwähnungen, erlaubte Plattformen …)"${T("Hashtags mit # werden beim Veröffentlichen automatisch in die Caption übernommen.")}></textarea>
+   <button class="btn p" onclick="addCamp()"${T("Speichert die Kampagne.")}>Kampagne speichern</button></div></div></div>`;
+}
+async function addCamp(){const name=$("#f_cn").value.trim();if(!name)return toast("Bitte einen Namen eingeben",1);await api("/api/campaign",{name,plattform:$("#f_cp").value,cpm:$("#f_cc").value,ende:$("#f_ce").value,link:$("#f_cl").value,regeln:$("#f_cr").value,status:"aktiv"});toast("Kampagne gespeichert");document.activeElement.blur();await load()}
+async function delCamp(id,btn){if(!btn.dataset.arm){btn.dataset.arm=1;btn.classList.add("danger");btn.textContent="Wirklich löschen?";setTimeout(()=>{btn.dataset.arm="";btn.classList.remove("danger");btn.textContent="Löschen"},5000);return}await api("/api/campaign",{id,delete:true});await load()}
+
+// ================= KONTEN
+const HOW={
+ instagram:`<ol><li>Eigenes <b>Clip-Konto</b> als <b>Professionelles Konto → Creator</b>, mit einer Facebook-Seite verknüpft.</li><li>Token mit Claude erzeugen (im Chat „Instagram fürs Clipping verbinden“).</li><li>Token und IG-User-ID unten einfügen und speichern.</li></ol>`,
+ youtube:`<ol><li><a href="https://console.cloud.google.com/projectcreate" target="_blank" rel="noopener">Google Cloud</a>: Projekt anlegen, <b>YouTube Data API v3</b> aktivieren.</li><li>OAuth-Zustimmungsbildschirm: <b>Extern</b>, Status <b>„In Produktion“</b>.</li><li>OAuth-Client-ID vom Typ <b>„Desktop-App“</b> anlegen, Client-ID und Secret unten einfügen.</li></ol>`,
+ tiktok:`<ol><li><a href="https://developers.tiktok.com/" target="_blank" rel="noopener">TikTok for Developers</a>: App anlegen mit <b>Login Kit</b> und <b>Content Posting API</b>.</li><li>Redirect-URI (Desktop): <code>http://127.0.0.1:8766/oauth/tiktok/</code></li><li>Konto im Sandbox-Bereich als Testnutzer eintragen, Client Key und Secret unten einfügen.</li></ol>`};
+function conn(){const V=S.verbindungen||{};
+ const NOTE={instagram:"Posten als Reel direkt auf dem Konto.",tiktok:"Clips landen als <b>Entwurf</b> in deiner TikTok-App. Dort mit 2 Klicks posten.",youtube:"Posten als Short. Das API-Audit läuft (beantragt am 26.11.)."};
+ const card=(p,l,ic)=>{const v=V[p]||{};return `<div class="card"><div class="row between"><h3 style="margin:0">${ic} ${l}</h3>${v.verbunden?`<span class="pill ok"${T("Verbindung steht. Seit "+(v.seit||"?")+".")}>✓ verbunden: ${esc(v.konto)}</span>`:`<span class="pill offen">nicht verbunden</span>`}</div>
+  ${v.verbunden?`<p class="meta">${NOTE[p]}</p>${extra(p,v)}<button class="btn s" onclick="disc('${p}',this)"${T("Trennt die Verbindung und löscht die gespeicherten Zugangsdaten. Danach kann das Dashboard dort nicht mehr posten. Erster Klick fragt nach.")}>Verbindung trennen</button>`
+  :`<details ${v.app?"open":""}><summary style="margin:8px 0;font-weight:600"${T("Anleitung ein-/ausklappen.")}>▸ So verbindest du ${l} (einmalig)</summary>${HOW[p]}</details>
+   <div class="grid" style="margin-top:8px">${p==="instagram"?`<input id="f_${p}1" type="password" placeholder="Zugriffstoken" autocomplete="off"${T("Langlebiger Zugriffstoken aus der Meta-App. Wird nur lokal gespeichert.")}><input id="f_${p}2" placeholder="Instagram-User-ID (Zahl)"${T("Die numerische ID des Instagram-Kontos.")}>`
+   :`<input id="f_${p}1" placeholder="${p==="tiktok"?"Client Key":"Client-ID"}${v.app?" (gespeichert, leer lassen)":""}" autocomplete="off"${T("Aus der Entwickler-Konsole. Bleibt nur auf diesem PC.")}><input id="f_${p}2" type="password" placeholder="Client Secret${v.app?" (gespeichert, leer lassen)":""}" autocomplete="off"${T("Geheimer Schlüssel aus der Entwickler-Konsole. Wird nie angezeigt oder verschickt.")}>`}
+   <button class="btn p" onclick="connect('${p}')"${T("Öffnet die offizielle Anmeldung der Plattform in einem neuen Fenster.")}>${p==="instagram"?"Speichern und prüfen":"Mit "+l+" verbinden"}</button></div>`}</div>`};
+ return `<h2>Konten</h2><p class="sub">Deine Clip-Konten, verbunden über die <b>offiziellen Schnittstellen</b>. So postest du direkt aus dem Dashboard, und die Aufrufe kommen automatisch.</p>
+ <div class="grid" style="gap:14px">${card("instagram","Instagram","📸")}${card("tiktok","TikTok","🎵")}${card("youtube","YouTube Shorts","▶️")}</div>${telegramCard()}
+ <p class="note g mt">🔒 Zugangsdaten bleiben nur auf deinem PC (<code>Clipping\\dashboard\\.verbindungen</code>) und werden nie angezeigt oder verschickt.</p>`}
+function extra(p,v){
+ if(p==="instagram"&&!v.statistik)return `<div class="note y" style="margin-bottom:10px">📊 <b>Aufrufe-Abruf fehlt:</b> Der aktuelle Token darf keine Statistiken lesen. So erzeugst du einen neuen (ca. 5 Min.):
+  <ol style="margin:6px 0 6px 18px;padding:0"><li><a href="https://developers.facebook.com/apps/" target="_blank" rel="noopener">developers.facebook.com/apps</a> → <b>NightKiosk Publisher</b> → Anwendungsfälle → „Nachrichten und Inhalte auf Instagram verwalten“ → <b>Anpassen</b></li>
+  <li>Unter <b>Berechtigungen</b>: <code>instagram_business_basic</code>, <code>instagram_business_content_publish</code>, <code>instagram_business_manage_insights</code> auf „Hinzugefügt“</li>
+  <li><b>API-Einrichtung mit Instagram-Login</b> (nicht „mit Facebook-Login“) → „2. Zugriffsschlüssel generieren“ → bei deinem Clip-Konto auf <b>Token generieren</b> (privates Fenster, mit dem Clip-Konto anmelden) → kopieren (beginnt mit <code>EAA</code> oder <code>IGAA</code>)</li>
+  <li>Hier unten einfügen → <b>Token ersetzen</b>. Der alte wird überschrieben, der neue verlängert sich automatisch.</li></ol>
+  <div class="grid"><input id="f_${p}1" type="password" placeholder="Neuer Token" autocomplete="off"${T("Den neuen Instagram-Token hier einfügen. Er bleibt nur auf diesem PC.")}><input id="f_${p}2" placeholder="Instagram-ID (17841…)" autocomplete="off"${T("Steht im selben Fenster wie der Token, beginnt meist mit 17841.")}><button class="btn p" onclick="connect('instagram')"${T("Prüft den neuen Token und ersetzt den alten.")}>Token ersetzen</button></div></div>`;
+ if(p==="tiktok"&&!v.direkt)return `<div class="note y" style="margin-bottom:10px">⚡ <b>1-Klick-Posten freischalten</b> (statt Entwurf):
+  <ol style="margin:6px 0 6px 18px;padding:0"><li><a href="https://developers.tiktok.com/apps/" target="_blank" rel="noopener">developers.tiktok.com</a> → deine App → <b>Content Posting API</b> → Schalter <b>„Direct Post“</b> einschalten</li>
+  <li>Unter <b>Scopes</b> <code>video.publish</code> hinzufügen → speichern (oben rechts)</li>
+  <li>Hier klicken: <b>Freigeschaltet – neu verbinden</b> → im neuen Fenster mit Chat Goes Insane zustimmen</li></ol>
+  <button class="btn p s" onclick="ttDirect()"${T("Fragt die neue Berechtigung video.publish bei TikTok an. Vorher müssen Schritt 1 und 2 im TikTok-Portal erledigt sein, sonst meldet TikTok einen Fehler.")}>Freigeschaltet – neu verbinden</button>
+  <p class="meta" style="margin:8px 0 0">⚠ Bis TikTok deine App geprüft hat (Audit), lässt TikTok Direkt-Posts nur auf <b>privaten</b> Konten zu. Bis dahin weiter „Als Entwurf“ posten.</p></div>`;
+ if(p==="tiktok"&&!v.geprueft)return `<div class="note y" style="margin-bottom:10px">⚡ Direkt-Posten ist eingerichtet. <b>Bis zur TikTok-Prüfung (Audit)</b> funktioniert es nur auf privaten Konten. Wähle beim Posten deshalb vorerst „Als Entwurf“.</div>`;
+ if(p==="tiktok")return `<div class="note g" style="margin-bottom:10px">⚡ 1-Klick-Posten aktiv.</div>`;
+ return "";}
+async function ttDirect(){const r=await api("/api/tiktok/direct",{on:true});window.open(r.auth_url,"_blank");toast("Im neuen Fenster bei TikTok zustimmen.")}
+async function connect(p){const a=$("#f_"+p+"1").value.trim(),b=$("#f_"+p+"2").value.trim();
+ if(p==="instagram"){if(!a||!b)return toast("Bitte Token und User-ID eintragen",1);const r=await api("/api/connect",{plattform:p,token:a,user_id:b});document.activeElement.blur();await load();const st=S.verbindungen.instagram.statistik;toast(st?"✅ Instagram verbunden: @"+r.konto+" – Aufrufe-Abruf funktioniert":"⚠ Verbunden: @"+r.konto+", aber der Token darf KEINE Statistiken lesen",!st);return}
+ const r=await api("/api/connect",{plattform:p,...(a&&b?{client_id:a,client_secret:b}:{})});window.open(r.auth_url,"_blank");toast("Melde dich im neuen Fenster an und erlaube den Zugriff.")}
+async function disc(p,btn){if(!btn.dataset.arm){btn.dataset.arm=1;btn.classList.add("danger");btn.textContent="Wirklich trennen?";setTimeout(()=>{btn.dataset.arm="";btn.classList.remove("danger");btn.textContent="Verbindung trennen"},5000);return}await api("/api/disconnect",{plattform:p});toast("Verbindung getrennt");load()}
+
+// ================= HILFE
+function help(){return `<h2>Hilfe</h2><p class="sub">Der Ablauf vom Video bis zum Geld. Tipp: Fahr mit der Maus über einen Knopf, dann erscheint eine Erklärung.</p>
+ <div class="card howto"><ol>
+ <li><b>Kampagne finden</b> (Reiter „Kampagnen“): Auf <a href="https://contentrewards.com/c/discover" target="_blank" rel="noopener">Content Rewards</a> beitreten und hier mit Satz pro 1.000 Aufrufen und Regeln eintragen.</li>
+ <li><b>Schritt 1 · Quellvideo:</b> Das Kampagnen-Video hineinziehen, Rechte auf „Kampagne“ stellen, Kampagne zuordnen, <b>▶ Analysieren</b>.</li>
+ <li><b>Schritt 2 · Momente:</b> Vorschau ansehen, Hook-Text eintragen, <b>✂ Clip erstellen</b>.</li>
+ <li><b>Schritt 3 · Clips & Posten:</b> Den Clip mit der höchsten 🔥-Zahl zuerst. <b>🚀 Veröffentlichen</b> → Plattform anhaken → zweimal bestätigen.</li>
+ <li><b>Einreichen:</b> Innerhalb von <b>30 Minuten</b> den Link bei der Kampagne einreichen (Knopf „Kampagne öffnen“ im Clip), dann „✓ Ist eingereicht“.</li>
+ <li><b>Aufrufe verfolgen:</b> „🔄 Aufrufe abrufen“ oder die Zahl von Hand eintragen. Jeden Morgen um 7:00 passiert das auch automatisch.</li></ol>
+ <p class="note g">Das Dashboard läuft nur auf deinem PC (127.0.0.1). Zum Beenden das schwarze Server-Fenster schließen. Neu starten mit „Dashboard starten.bat“.</p></div>`}
+
+load().then(schedule);
+</script>
+</body>
+</html>

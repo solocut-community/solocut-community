@@ -1,0 +1,36 @@
+# Umgebungen
+.venv/
+.venv_*/
+__pycache__/
+*.pyc
+
+# Daten, Videos, Ergebnisse – gehören NIE ins Repo
+input/
+output/
+streams/
+backups/
+asr_test/
+studie*/
+gpu/
+models/
+*.mp4
+*.mkv
+*.wav
+*.m4a
+*.log
+*.err
+
+# Lokale Einstellungen und Zugangsdaten
+config/*.json
+!config/*.beispiel.json
+config/streamer/*.md
+!config/streamer/beispiel.md
+dashboard/.verbindungen/
+dashboard/*.json
+dashboard/*.txt
+dashboard/stil/
+.env
+
+# System
+.DS_Store
+Thumbs.db

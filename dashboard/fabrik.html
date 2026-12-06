@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SoloCut</title>
+<style>
+:root{
+ --bg:#111113;--rail:#151518;--p1:#19191c;--p2:#1f1f23;--p3:#27272c;--p4:#303036;
+ --bd:#2b2b31;--bd2:#3a3a42;--tx:#ececf0;--mu:#a3a3ae;--di:#6f6f7a;
+ --ac:#5b82ff;--ach:#7698ff;--acs:rgba(91,130,255,.16);--acl:rgba(91,130,255,.45);
+ --ok:#2ec27e;--oks:rgba(46,194,126,.14);--wa:#f2a93b;--was:rgba(242,169,59,.13);--er:#f2545b;--ers:rgba(242,84,91,.14);--live:#ff3d68;
+ --r1:8px;--r2:12px;--r3:16px;--sh:0 10px 30px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.25);
+ --ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:13.5px/1.5 "Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--ach);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select,textarea{font:inherit;color:inherit}
+::selection{background:var(--acs)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#2f2f36;border-radius:10px;border:2px solid var(--bg)}::-webkit-scrollbar-thumb:hover{background:#3c3c45}
+.i{width:16px;height:16px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+.i.lg{width:20px;height:20px}.i.xl{width:28px;height:28px}.i.sm{width:13px;height:13px}
+/* ---------- Shell */
+.app{display:grid;grid-template-columns:236px 1fr;min-height:100vh}
+.rail{position:sticky;top:0;height:100vh;background:var(--rail);border-right:1px solid var(--bd);display:flex;flex-direction:column;padding:16px 12px;gap:2px;overflow:auto}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 8px 18px}
+.brand .lg{width:32px;height:32px;border-radius:9px;background:linear-gradient(140deg,#7a5cff,#5b82ff 55%,#2ec2c8);display:grid;place-items:center;box-shadow:0 6px 18px rgba(91,130,255,.35)}
+.brand .lg .i{color:#fff;stroke-width:2.2}
+.brand b{font-size:15px;letter-spacing:-.01em;display:block}.brand small{color:var(--di);font-size:11px;display:block;margin-top:-2px}
+.sect{color:var(--di);font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;padding:14px 10px 6px}
+.nav{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:var(--r1);color:var(--mu);cursor:pointer;font-weight:600;border:1px solid transparent;background:none;width:100%;text-align:left;transition:background .15s,color .15s,border-color .15s}
+.nav:hover{background:var(--p2);color:var(--tx);border-color:var(--bd)}
+.nav.on{background:var(--acs);color:#fff;border-color:var(--acl)}.nav.on .i{color:var(--ach)}
+.nav .cnt{margin-left:auto;font-size:11px;background:var(--p3);color:var(--mu);padding:0 7px;border-radius:99px;line-height:18px}.nav.on .cnt{background:var(--ac);color:#fff}
+.nav .ld{margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--live);box-shadow:0 0 0 3px rgba(255,61,104,.2);animation:pulse 1.4s infinite}
+.railfoot{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-top:12px}
+.stat{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--r1);background:var(--p1);border:1px solid var(--bd);font-size:12px;color:var(--mu);cursor:pointer;transition:.15s}
+.stat:hover{border-color:var(--bd2);color:var(--tx)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--di);flex:none}.dot.ok{background:var(--ok);box-shadow:0 0 0 3px var(--oks)}.dot.live{background:var(--live);animation:pulse 1.4s infinite}.dot.wa{background:var(--wa)}
+@keyframes pulse{50%{opacity:.35}}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:14px 32px;background:rgba(17,17,19,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--bd)}
+.top h1{font-size:19px;margin:0;letter-spacing:-.02em}.top .crumb{color:var(--di);font-size:12.5px}
+.top .sp{flex:1}
+.search{display:flex;align-items:center;gap:9px;width:300px;padding:7px 10px;border-radius:var(--r1);background:var(--p1);border:1px solid var(--bd);color:var(--di);cursor:pointer;transition:.15s}
+.search:hover{border-color:var(--acl);box-shadow:0 0 0 3px var(--acs);color:var(--mu)}
+kbd{font:600 10.5px/1 Consolas,monospace;padding:3px 5px;border-radius:5px;background:var(--p3);border:1px solid var(--bd2);color:var(--mu)}
+main{padding:24px 32px 120px;max-width:1560px;width:100%}
+.sub{color:var(--mu);margin:0 0 20px;max-width:880px}
+/* ---------- Controls */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 14px;border-radius:var(--r1);border:1px solid var(--bd2);background:var(--p2);color:var(--tx);font-weight:600;cursor:pointer;white-space:nowrap;
+ transition:background .15s var(--ease),border-color .15s,box-shadow .15s var(--ease),transform .08s,color .15s;outline:none;text-decoration:none!important}
+.btn:hover{background:var(--p3);border-color:var(--ac);box-shadow:0 0 0 3px var(--acs);color:#fff}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{box-shadow:0 0 0 3px var(--acl)}
+.btn.primary{background:var(--ac);border-color:var(--ac);color:#fff;box-shadow:0 4px 14px rgba(91,130,255,.28)}
+.btn.primary:hover{background:var(--ach);border-color:var(--ach);box-shadow:0 0 0 4px var(--acl),0 6px 18px rgba(91,130,255,.35)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--mu)}.btn.ghost:hover{background:var(--p2);border-color:var(--bd2);color:var(--tx);box-shadow:none}
+.btn.danger:hover,.btn.arm{border-color:var(--er);box-shadow:0 0 0 3px var(--ers);color:#fff}.btn.arm{background:var(--er)}
+.btn.ok{background:var(--oks);border-color:rgba(46,194,126,.4);color:var(--ok)}
+.btn.sm{height:28px;padding:0 10px;font-size:12.5px;border-radius:7px}.btn.ic{width:34px;padding:0}.btn.sm.ic{width:28px}
+.btn:disabled{opacity:.45;pointer-events:none}
+.seg{display:inline-flex;padding:3px;background:var(--p1);border:1px solid var(--bd);border-radius:10px;gap:2px}
+.seg button{border:0;background:none;color:var(--mu);font-weight:600;padding:5px 12px;border-radius:7px;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:6px}
+.seg button:hover{color:var(--tx);background:var(--p3)}.seg button.on{background:var(--p4);color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+input,select,textarea{background:var(--p1);border:1px solid var(--bd2);border-radius:var(--r1);padding:8px 11px;outline:none;transition:border-color .15s,box-shadow .15s;width:100%}
+input:hover,select:hover,textarea:hover{border-color:#4a4a54}input:focus,select:focus,textarea:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--acs)}
+input[type=checkbox]{width:auto}
+label.f{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:12px;color:var(--mu)}
+.sw-t{position:relative;width:38px;height:22px;border-radius:99px;background:var(--p4);border:1px solid var(--bd2);cursor:pointer;transition:.2s;flex:none}
+.sw-t::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#d9d9e0;transition:.2s var(--ease)}
+.sw-t.on{background:var(--ac);border-color:var(--ac)}.sw-t.on::after{left:18px;background:#fff}.sw-t:hover{box-shadow:0 0 0 3px var(--acs)}
+/* ---------- Surfaces */
+.card{background:var(--p1);border:1px solid var(--bd);border-radius:var(--r3);padding:18px 20px}
+.card.hov{transition:border-color .15s,box-shadow .15s}.card.hov:hover{border-color:var(--bd2)}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.ch h2{display:flex;align-items:center;gap:9px;font-size:14.5px;margin:0;letter-spacing:-.01em}.ch h2 .i{color:var(--ach)}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}.mt{margin-top:14px}.mt2{margin-top:22px}.grow{flex:1}
+.muted{color:var(--mu)}.dim{color:var(--di)}.small{font-size:12px}
+.kpi{position:relative;overflow:hidden}
+.kpi .l{display:flex;align-items:center;gap:7px;color:var(--mu);font-size:12px;font-weight:600}.kpi .l .i{color:var(--di)}
+.kpi .v{font-size:28px;font-weight:700;letter-spacing:-.03em;margin:6px 0 2px;font-variant-numeric:tabular-nums}.kpi .v small{font-size:15px;color:var(--di);font-weight:600}
+.kpi .h{color:var(--di);font-size:12px}
+.bar{height:6px;border-radius:99px;background:var(--p4);overflow:hidden;margin-top:10px}.bar>div{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--ac),#8aa4ff);transition:width .5s var(--ease)}
+.bar.okc>div{background:linear-gradient(90deg,#1f9d63,var(--ok))}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:600;background:var(--p3);color:var(--mu);border:1px solid var(--bd2);white-space:nowrap}
+.tag.ok{background:var(--oks);color:var(--ok);border-color:rgba(46,194,126,.35)}.tag.ac{background:var(--acs);color:var(--ach);border-color:var(--acl)}.tag.wa{background:var(--was);color:var(--wa);border-color:rgba(242,169,59,.35)}.tag.live{background:rgba(255,61,104,.13);color:var(--live);border-color:rgba(255,61,104,.4)}
+.note{display:flex;gap:11px;align-items:flex-start;padding:12px 14px;border-radius:var(--r2);background:var(--p2);border:1px solid var(--bd);color:var(--mu)}
+.note .i{margin-top:2px}.note.ac{background:var(--acs);border-color:var(--acl);color:#cfdaff}.note.wa{background:var(--was);border-color:rgba(242,169,59,.35);color:#f5d9a6}.note.ok{background:var(--oks);border-color:rgba(46,194,126,.35);color:#bff0d6}
+.empty{display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--di);padding:34px 20px;text-align:center}.empty .i{width:30px;height:30px;color:var(--bd2)}
+table{width:100%;border-collapse:collapse}th{color:var(--di);font-size:11px;text-transform:uppercase;letter-spacing:.06em;text-align:left;padding:8px 10px;border-bottom:1px solid var(--bd);font-weight:700}
+td{padding:10px;border-bottom:1px solid var(--bd);vertical-align:top}tr.hr:hover td{background:var(--p2)}
+.list .it{display:flex;align-items:center;gap:12px;padding:11px 4px;border-top:1px solid var(--bd)}.list .it:first-child{border-top:0}
+.ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--p3);color:var(--mu);flex:none}.ico.ok{background:var(--oks);color:var(--ok)}.ico.ac{background:var(--acs);color:var(--ach)}.ico.er{background:var(--ers);color:var(--er)}.ico.wa{background:var(--was);color:var(--wa)}
+.it .t{flex:1;min-width:0}.it .t small{display:block;color:var(--di);font-size:12px}
+.it.done .t>span{color:var(--di);text-decoration:line-through}
+/* ---------- Clips */
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:22px 0 14px}
+.clips{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cw,208px),1fr));gap:16px}
+.clip{position:relative;background:var(--p1);border:1px solid var(--bd);border-radius:var(--r2);overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s,box-shadow .2s var(--ease),transform .2s var(--ease)}
+.clip:hover{border-color:var(--acl);box-shadow:0 0 0 3px var(--acs),var(--sh);transform:translateY(-2px)}
+.clip.sel{border-color:var(--ac);box-shadow:0 0 0 3px var(--acl)}
+.thumb{position:relative;aspect-ratio:9/16;background:#000 center/cover no-repeat;cursor:pointer;overflow:hidden}
+.thumb video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thumb::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 22%,transparent 70%,rgba(0,0,0,.6));pointer-events:none}
+.ov{position:absolute;z-index:2;display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:7px;background:rgba(10,10,12,.72);backdrop-filter:blur(8px);color:#fff}
+.ov.otl{top:8px;left:8px}.ov.otr{top:8px;right:8px}.ov.obl{bottom:8px;left:8px}.ov.obr{bottom:8px;right:8px}
+.score{display:inline-flex;align-items:center;gap:5px}.score.hi{background:var(--ok);color:#06160d}
+.chk{position:absolute;z-index:3;top:8px;left:8px;width:22px;height:22px;border-radius:7px;border:2px solid rgba(255,255,255,.8);background:rgba(0,0,0,.35);display:none;place-items:center;cursor:pointer}
+.clip:hover .chk,.selmode .chk{display:grid}.clip:hover .ov.tl,.selmode .ov.otl{opacity:0}.clip.sel .chk{background:var(--ac);border-color:var(--ac)}
+.playh{position:absolute;inset:0;display:grid;place-items:center;z-index:1;opacity:0;transition:.2s}.thumb:hover .playh{opacity:1}
+.playh span{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.16);backdrop-filter:blur(6px);display:grid;place-items:center;border:1px solid rgba(255,255,255,.35)}
+.cb{padding:10px 11px 11px;display:flex;flex-direction:column;gap:9px;flex:1}
+.hook{font-weight:650;line-height:1.32;font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:34px}
+.pf{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:auto}
+.pb{display:flex;align-items:center;justify-content:center;gap:5px;height:30px;border:1px solid var(--bd2);background:var(--p2);border-radius:8px;font-weight:700;font-size:11.5px;cursor:pointer;color:var(--mu);transition:.15s;text-decoration:none!important}
+.pb:hover{border-color:var(--ac);color:#fff;background:var(--p3);box-shadow:0 0 0 3px var(--acs)}
+.pb.done{background:var(--oks);border-color:rgba(46,194,126,.4);color:var(--ok)}.pb.done:hover{box-shadow:0 0 0 3px var(--oks)}
+.pb.arm{background:var(--ac);border-color:var(--ac);color:#fff}.pb:disabled{opacity:.4;pointer-events:none}
+.batch{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(200%);visibility:hidden;z-index:40;display:flex;align-items:center;gap:8px;padding:8px 8px 8px 16px;background:#232329;border:1px solid var(--bd2);border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.55);transition:transform .25s var(--ease)}
+.batch.on{transform:translateX(-50%) translateY(0);visibility:visible}
+/* ---------- Modal / Studio */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(6,6,8,.72);backdrop-filter:blur(6px);display:grid;place-items:center;padding:24px;animation:fade .15s}
+@keyframes fade{from{opacity:0}}@keyframes up{from{opacity:0;transform:translateY(8px)}}
+.studio{width:min(1240px,96vw);height:min(860px,92vh);background:var(--p1);border:1px solid var(--bd2);border-radius:18px;display:grid;grid-template-columns:minmax(300px,auto) 1fr;overflow:hidden;box-shadow:var(--sh);animation:up .2s var(--ease)}
+.stage{background:#0b0b0d;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px;gap:12px;border-right:1px solid var(--bd)}
+.stage .vw{position:relative;height:calc(100% - 52px);max-height:760px;aspect-ratio:9/16}
+.stage video{height:100%;width:100%;border-radius:12px;background:#000;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.hlv{position:absolute;inset:0;pointer-events:none;display:none}
+.hlb{position:absolute;left:50%;transform:translate(-50%,-50%);text-align:center;font-family:"Arial Black","Arial",sans-serif;font-weight:900;line-height:1.12;color:#fff;text-wrap:balance;
+ background:rgba(0,0,0,.55);border-radius:6px;padding:.15em .2em;outline:2px dashed rgba(255,230,0,.85);outline-offset:2px}
+.hlt{-webkit-text-stroke:var(--ol,3px) #000;paint-order:stroke fill;text-shadow:0 .05em .08em rgba(0,0,0,.6)}
+.hlk{position:absolute;left:8px;top:8px;font:600 11px/1 system-ui;background:#ffe600;color:#000;padding:4px 6px;border-radius:5px}
+.panel{display:flex;flex-direction:column;min-width:0;min-height:0}
+.ph{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--bd)}
+.ph h3{margin:0;font-size:15px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:2px;padding:0 14px;border-bottom:1px solid var(--bd)}
+.tab{display:flex;align-items:center;gap:7px;padding:11px 12px;border:0;background:none;color:var(--mu);font-weight:600;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:.15s}
+.tab:hover{color:var(--tx)}.tab.on{color:#fff;border-color:var(--ac)}
+.pc{flex:1;min-height:0;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:16px}
+.pfoot{padding:12px 18px;border-top:1px solid var(--bd);display:flex;gap:8px;align-items:center;background:var(--p1)}
+.lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--di);margin-bottom:8px;display:flex;align-items:center;gap:8px}
+pre.cap{white-space:pre-wrap;background:var(--p2);border:1px solid var(--bd);border-radius:10px;padding:12px;margin:0;font:13px/1.55 inherit;color:#d6d6dd}
+.tl{position:relative;height:150px;border-radius:10px;background:#0c0c0e;border:1px solid var(--bd2);overflow:hidden;user-select:none}
+.tl .fs{position:absolute;left:0;right:0;top:0;height:96px;background:#000 left/100% 100% no-repeat;opacity:.9}
+.tl .wv{position:absolute;left:0;right:0;bottom:0;height:54px;background:#101015 left/100% 100% no-repeat}
+.tl .shade{position:absolute;inset:0;background:rgba(0,0,0,.62);pointer-events:none}
+.tl .sg{position:absolute;top:0;bottom:0;border:2px solid var(--ac);border-radius:5px;background:rgba(91,130,255,.12);backdrop-filter:brightness(1.9);transition:border-color .15s}
+.tl .sg:hover{border-color:var(--ach);background:rgba(91,130,255,.22)}
+.tl .sg span{position:absolute;top:4px;left:4px;min-width:18px;height:18px;border-radius:5px;background:var(--ac);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.tl .hd{position:absolute;z-index:3;top:0;bottom:0;width:14px;background:#fff;cursor:ew-resize;display:grid;place-items:center;border-radius:5px;box-shadow:0 0 0 2px var(--ac),0 2px 8px rgba(0,0,0,.6);transition:box-shadow .15s}
+.tl .hd::after{content:"";width:2px;height:22px;border-radius:2px;background:var(--ac)}
+.tl .hd:hover{box-shadow:0 0 0 4px var(--acl),0 2px 8px rgba(0,0,0,.6)}
+.tlx{display:flex;justify-content:space-between;color:var(--di);font-size:11.5px;margin-top:6px;font-variant-numeric:tabular-nums}
+.styles{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.stc{cursor:pointer;border:1px solid var(--bd2);border-radius:12px;overflow:hidden;background:var(--p2);transition:.15s}
+.stc:hover{border-color:var(--ac);box-shadow:0 0 0 3px var(--acs)}.stc.on{border-color:var(--ac);box-shadow:0 0 0 3px var(--acl)}
+.stc .pv{aspect-ratio:9/12;background:linear-gradient(160deg,#2b2f3d,#14161d);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:6px;position:relative}
+.stc .cap{font:900 13px/1.1 "Arial Black",Arial,sans-serif;color:#fff;text-align:center;text-shadow:0 2px 0 #000,0 0 6px #000;letter-spacing:.01em}
+.stc .cue{font:italic 700 9px Arial;color:#fff;background:rgba(0,0,0,.5);padding:1px 5px;border-radius:4px}
+.stc .nm{padding:7px 8px;font-size:11.5px;font-weight:700;color:var(--mu);text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;border:1px solid var(--bd2);background:var(--p2);color:var(--mu);font-weight:600;font-size:12.5px;cursor:pointer;transition:.15s}
+.chip:hover{border-color:var(--ac);color:#fff;box-shadow:0 0 0 3px var(--acs)}.chip.on{background:var(--acs);border-color:var(--acl);color:#fff}
+.sb{display:grid;grid-template-columns:110px 1fr 28px;gap:10px;align-items:center;font-size:12.5px;color:var(--mu)}
+.sb .t{height:6px;border-radius:99px;background:var(--p4);overflow:hidden}.sb .t div{height:100%;background:var(--ac);border-radius:99px}
+.step{display:inline-flex;align-items:center;gap:4px}
+/* ---------- Charts */
+.chart{display:flex;align-items:flex-end;gap:2px;height:150px;padding-top:6px;border-bottom:1px solid var(--bd)}
+.chart .b{flex:1;max-width:56px;background:var(--ac);border-radius:3px 3px 0 0;min-height:2px;opacity:.85;transition:opacity .15s}.chart .b:hover{opacity:1;background:var(--ach)}.chart .b.x{background:var(--live);opacity:1}
+.hb{display:grid;grid-template-columns:140px 1fr 88px;gap:12px;align-items:center;padding:6px 0;font-size:13px}.hb .t{height:8px;background:var(--p4);border-radius:99px;overflow:hidden}.hb .t div{height:100%;background:var(--ac);border-radius:99px}
+/* ---------- Plan */
+.day{margin-top:18px}.day h3{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--di);margin:0 0 8px;font-weight:700}
+.pi{display:grid;grid-template-columns:64px 46px 1fr auto;gap:14px;align-items:center;padding:8px 12px 8px 8px;border:1px solid var(--bd);border-radius:12px;background:var(--p1);margin-bottom:8px;transition:.15s}
+.pi:hover{border-color:var(--bd2);background:var(--p2)}
+.pi img{width:46px;height:82px;object-fit:cover;border-radius:7px;background:#000;cursor:pointer}.pi .z{font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;text-align:center}
+/* ---------- Overlays */
+#tip{position:fixed;z-index:1000;pointer-events:none;max-width:290px;padding:8px 11px;border-radius:9px;background:#f3f3f6;color:#151518;font-size:12.5px;font-weight:500;line-height:1.45;box-shadow:0 10px 30px rgba(0,0,0,.45);opacity:0;transform:translateY(3px);transition:opacity .12s,transform .12s}
+#tip.on{opacity:1;transform:none}#tip kbd{background:#e2e2e8;border-color:#cfcfd6;color:#333;margin-left:6px}
+#toast{position:fixed;bottom:24px;right:24px;z-index:1001;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.tst{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;background:#26262c;border:1px solid var(--bd2);box-shadow:var(--sh);font-weight:600;animation:up .2s var(--ease);max-width:420px}
+.tst.err{border-color:rgba(242,84,91,.5)}.tst .i{color:var(--ok)}.tst.err .i{color:var(--er)}
+.pal{width:min(640px,94vw);background:#1d1d21;border:1px solid var(--bd2);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:hidden;align-self:start;margin-top:12vh;animation:up .18s var(--ease)}
+.pal input{border:0;border-bottom:1px solid var(--bd);border-radius:0;padding:16px 18px;font-size:15px;background:transparent;box-shadow:none!important}
+.pal .res{max-height:52vh;overflow:auto;padding:6px}
+.pal .o{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:9px;cursor:pointer;color:var(--mu)}.pal .o.on,.pal .o:hover{background:var(--acs);color:#fff}
+.pal .o small{margin-left:auto;color:var(--di)}
+.drop{position:absolute;right:0;top:calc(100% + 8px);width:380px;background:#1d1d21;border:1px solid var(--bd2);border-radius:14px;box-shadow:var(--sh);padding:8px;z-index:50;animation:up .15s var(--ease)}
+.spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:sp .7s linear infinite;flex:none}@keyframes sp{to{transform:rotate(360deg)}}
+.lesson{padding:12px 0;border-top:1px solid var(--bd)}.lesson:first-of-type{border-top:0}.lesson h3{margin:0 0 4px;font-size:14px}.lesson p{margin:0;color:var(--mu)}
+.big{font-size:38px;font-weight:700;letter-spacing:-.03em}
+code{background:var(--p3);padding:1px 6px;border-radius:5px;font-size:12px}
+@media(max-width:1100px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.g2{grid-template-columns:1fr}.studio{grid-template-columns:1fr;height:auto}.stage .vw{height:60vh}}
+@media(max-width:820px){.app{grid-template-columns:1fr}.rail{position:static;height:auto}.search{width:auto}}
+#ute:empty{display:none}
+#ute{position:fixed;inset:0;z-index:80;background:var(--bg)}
+.ute-wait{display:flex;gap:10px;align-items:center;justify-content:center;height:100%;color:var(--mu)}
+.ute{display:grid;grid-template-rows:auto 1fr auto 150px;height:100%}
+.ute-top{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--bd);background:var(--p1)}
+.ute-top .tag.ok{color:var(--ok)}.ute-top .tag.wa{color:var(--wa)}.ute-top .tag.er{color:var(--er)}
+.ute-main{display:grid;grid-template-columns:minmax(360px,auto) 1fr;min-height:0}
+.ute-left{display:flex;flex-direction:column;gap:8px;padding:12px;min-height:0;border-right:1px solid var(--bd)}
+.ute-vid{position:relative;height:calc(100vh - 380px);min-height:300px;aspect-ratio:9/16;background:#000;border-radius:10px;overflow:hidden;align-self:center}
+.ute-vid video{width:100%;height:100%;display:block}
+.ute-hint{position:absolute;left:8px;right:8px;top:8px;padding:6px 8px;border-radius:6px;background:rgba(0,0,0,.7);color:var(--wa);font-size:12px}
+.ute-ov{position:absolute;inset:0;pointer-events:none}
+.ute-cap{position:absolute;left:12%;right:12%;transform:translateY(-50%);text-align:center;font-family:Impact,"Anton","Arial Narrow Bold",sans-serif;color:#fff;letter-spacing:.01em;line-height:1.05;paint-order:stroke fill;text-shadow:0 3px 6px rgba(0,0,0,.55)}
+.ute-cap.pop{animation:utepop .12s linear}
+@keyframes utepop{0%{transform:translateY(-50%) scale(.8)}58%{transform:translateY(-50%) scale(1.1)}100%{transform:translateY(-50%) scale(1)}}
+.ute-ctl,.ute-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.ute-ctl select{width:auto;height:28px;padding:0 6px}.ute-ctl label,.ute-top label{display:inline-flex;gap:5px;align-items:center;white-space:nowrap}
+.ute-ctl input[type=checkbox],.ute-top input[type=checkbox],.ute-row input[type=checkbox]{width:auto;height:auto}
+.ute-tc{width:118px;font:600 13px/1 ui-monospace,Consolas,monospace;text-align:center}
+.ute-neu{width:130px}
+.ute-keys{padding:8px;border-radius:8px;background:var(--p2);border:1px solid var(--bd)}
+.ute-right{display:flex;flex-direction:column;min-height:0}
+.ute-lh,.ute-row{display:grid;grid-template-columns:34px minmax(110px,1fr) 88px 88px 58px 28px 96px;gap:6px;align-items:center;padding:3px 10px}
+.ute-lh{font-size:11.5px;color:var(--di);border-bottom:1px solid var(--bd);padding:8px 10px}
+.ute-list{overflow:auto;min-height:0}
+.ute-row{border-bottom:1px solid var(--bd);cursor:pointer}.ute-row:hover{background:var(--p2)}
+.ute-row.sel{background:var(--acs);outline:1px solid var(--acl)}.ute-row.aus .ute-w{opacity:.45;text-decoration:line-through}
+.ute-row.man .ute-w{border-color:var(--ok)}
+.ute-row input.ute-w,.ute-row input.ute-n,.ute-row input.ute-d{padding:3px 5px;height:26px;font-size:12px}.ute-row input.ute-n,.ute-row input.ute-d,.ute-ms input{font-family:ui-monospace,Consolas,monospace}.ute-ms input{width:58px;height:26px;padding:3px 5px}
+.ute-row .wa{color:var(--wa)}
+.ute-tlbar{display:flex;gap:8px;align-items:center;padding:6px 14px;border-top:1px solid var(--bd);background:var(--p1)}
+.ute.einfach .x{display:none!important}
+.ute.einfach .ute-lh,.ute.einfach .ute-row{grid-template-columns:34px minmax(110px,1fr) 88px 88px 28px}
+.ute-tl::-webkit-scrollbar{height:14px}.ute-tl::-webkit-scrollbar-thumb{background:#555;border-radius:7px}.ute-tl::-webkit-scrollbar-track{background:#222}
+.ute-tl{overflow-x:auto;overflow-y:hidden;background:var(--p1);position:relative}
+.ute-tli{position:relative;height:100%;min-width:100%;cursor:crosshair;user-select:none}
+.ute-ruler{position:absolute;top:0;left:0;height:18px;border-bottom:1px solid var(--bd)}
+.ute-ruler span{position:absolute;top:2px;font-size:10px;color:var(--di);border-left:1px solid var(--bd2);padding-left:3px;height:16px}
+.ute-cut{position:absolute;top:18px;bottom:0;width:0;border-left:2px dashed var(--wa);opacity:.6}
+.ute-blk{position:absolute;top:34px;height:46px;background:var(--p3);border:1px solid var(--bd2);border-radius:5px;font-size:11px;font-weight:600;overflow:hidden;white-space:nowrap;padding:14px 6px 0;cursor:grab;text-transform:uppercase}
+.ute-blk.r2{top:86px}
+.ute-blk.sel{background:var(--acs);border-color:var(--ac);z-index:2}.ute-blk.aus{opacity:.4;background:repeating-linear-gradient(45deg,var(--p2),var(--p2) 4px,var(--p3) 4px,var(--p3) 8px)}
+.ute-blk.man{border-color:var(--ok)}
+.ute-blk i{position:absolute;top:0;bottom:0;width:6px;cursor:ew-resize}.ute-blk i.l{left:0}.ute-blk i.r{right:0}.ute-blk:hover i{background:rgba(255,255,255,.12)}
+.ute-ph{position:absolute;top:0;bottom:0;width:2px;background:var(--live);pointer-events:none;z-index:3}
+.ut{display:flex;flex-wrap:wrap;gap:6px;max-height:340px;overflow:auto;padding:2px}.ut input{width:auto;min-width:0;padding:5px 7px;font:600 12.5px/1.2 "Segoe UI",system-ui;text-transform:uppercase;border-radius:6px}.ut input.chg{border-color:var(--wa);background:color-mix(in srgb,var(--wa) 14%,transparent)}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2.5"/><path d="M7 3v18M17 3v18M3 8h4M3 12h18M3 16h4M17 8h4M17 16h4"/></symbol>
+<symbol id="i-radio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19.1 4.9a10 10 0 0 1 0 14.2M4.9 19.1a10 10 0 0 1 0-14.2"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 13.5h2M11 13.5h2M14.5 13.5h2M7.5 17h2M11 17h2"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 6-7"/></symbol>
+<symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></symbol>
+<symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13.5v1M15 13.5v1M9.5 17.5h5M2 13v3M22 13v3"/><circle cx="12" cy="3.5" r="1"/></symbol>
+<symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5v-17z"/><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M8 7h8M8 11h6"/></symbol>
+<symbol id="i-cap" viewBox="0 0 24 24"><path d="M2 9l10-5 10 5-10 5L2 9z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5M22 9v6"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-recycle" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-15.5 6.2M3 12A9 9 0 0 1 18.5 5.8"/><path d="M18.5 2v3.8h-3.8M5.5 22v-3.8h3.8"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5-12-7.5z" fill="currentColor"/></symbol>
+<symbol id="i-cut" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 11v6M14 11v6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5A2.5 2.5 0 0 1 5.5 4H9l2 2.5h7.5A2.5 2.5 0 0 1 21 9v8.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-11z"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+<symbol id="i-yt" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.2v5.6l4.8-2.8L10 9.2z" fill="currentColor"/></symbol>
+<symbol id="i-ig" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></symbol>
+<symbol id="i-tt" viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 2.7 2.4 4.5 5 4.8"/></symbol>
+<symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 22c4 0 7-2.8 7-7 0-3.5-2.2-5.6-3.6-7.4-.4 1.8-1.3 3-2.6 3.6.3-3.4-1.3-6.6-4.3-9.2.2 3.6-1.6 5.6-3 7.6C4.4 11.3 5 13 5 15c0 4.2 3 7 7 7z"/></symbol>
+<symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-euro" viewBox="0 0 24 24"><path d="M18 6.5A7 7 0 1 0 18 17.5M4 10h10M4 14h10"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V3M7 8l5-5 5 5M4 21h16"/></symbol>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></symbol>
+<symbol id="i-ext" viewBox="0 0 24 24"><path d="M14 3h7v7M21 3l-9 9M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></symbol>
+<symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 12h2M6 8v8M10 4v16M14 7v10M18 10v4M22 12h-2"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+<symbol id="i-grid2" viewBox="0 0 24 24"><rect x="3" y="3" width="4.5" height="4.5" rx="1"/><rect x="9.75" y="3" width="4.5" height="4.5" rx="1"/><rect x="16.5" y="3" width="4.5" height="4.5" rx="1"/><rect x="3" y="9.75" width="4.5" height="4.5" rx="1"/><rect x="9.75" y="9.75" width="4.5" height="4.5" rx="1"/><rect x="16.5" y="9.75" width="4.5" height="4.5" rx="1"/><rect x="3" y="16.5" width="4.5" height="4.5" rx="1"/><rect x="9.75" y="16.5" width="4.5" height="4.5" rx="1"/><rect x="16.5" y="16.5" width="4.5" height="4.5" rx="1"/></symbol>
+<symbol id="i-select" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/></symbol>
+<symbol id="i-kbd" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2.5"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 3v6h-6M3 21v-6h6"/><path d="M20.5 9A8.5 8.5 0 0 0 5 6.5L3 9M3.5 15A8.5 8.5 0 0 0 19 17.5l2-2.5"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.7 7.1L3 21l1.9-6.3A8 8 0 1 1 21 12z"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9 2.9-6z"/></symbol>
+<symbol id="i-type" viewBox="0 0 24 24"><path d="M4 7V4h16v3M9 20h6M12 4v16"/></symbol>
+<symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2a2 2 0 0 0-1.4 3.4c.4.5.4 1.2 0 1.7-.6.6-1.6.9-2.6.9z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10.5" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+<symbol id="i-power" viewBox="0 0 24 24"><path d="M18.4 6.6a9 9 0 1 1-12.8 0M12 2v10"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.3c1.8.8 3 2.8 3 5.7"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/></symbol>
+<symbol id="i-calc" viewBox="0 0 24 24"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 2l10 5-10 5L2 7l10-5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5L3 4z"/></symbol>
+<symbol id="i-sort" viewBox="0 0 24 24"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></symbol>
+<symbol id="i-news" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></symbol>
+<symbol id="i-archive" viewBox="0 0 24 24"><rect x="2.5" y="3.5" width="19" height="5" rx="1.5"/><path d="M4 8.5v10A2.5 2.5 0 0 0 6.5 21h11a2.5 2.5 0 0 0 2.5-2.5v-10M10 12.5h4"/></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6M10 21.5h4M12 2.5a6.5 6.5 0 0 0-4 11.6c.7.6 1 1.4 1 2.2V17h6v-.7c0-.8.4-1.6 1-2.2a6.5 6.5 0 0 0-4-11.6z"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+<symbol id="i-dot" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor"/></symbol>
+<symbol id="i-scissors2" viewBox="0 0 24 24"><path d="M4 12h16M8 8l-4 4 4 4M16 8l4 4-4 4"/></symbol>
+<symbol id="i-logo" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19L19 5"/><circle cx="5" cy="5" r="2.2"/><circle cx="5" cy="19" r="2.2"/></symbol>
+</defs></svg>
+<div class="app"><aside class="rail" id="rail"></aside><div><header class="top" id="top"></header><main id="main"><div class="empty"><span class="spin"></span>Lade …</div></main></div></div>
+<div id="modal"></div><div id="ute"></div><script src="/ut_editor.js"></script><div id="pal"></div><div id="tip"></div><div id="toast"></div><div class="batch" id="batch"></div>
+<script>
+/* =============================================================== Kern */
+let S=null,LV=null,PAGE=localStorage.getItem("fp")||"heute",FILTER=localStorage.getItem("ff")||"neu",SORT=localStorage.getItem("fs")||"score",DENS=+(localStorage.getItem("fd")||208);
+let OPEN=null,MTAB="vorschau",ED={},STRIP={},SEL=new Set(),SELMODE=false,ARM={},JOBSOPEN=false,lastS="",lvLast="";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const I=(n,c="")=>`<svg class="i ${c}"><use href="#i-${n}"/></svg>`;
+const tip=(t,k)=>` data-tip="${esc(t)}"${k?` data-kbd="${esc(k)}"`:""}`;
+const fmt=n=>Number(n||0).toLocaleString("de-DE"),hms=s=>{s=Math.max(0,Math.round(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")};
+const dt=z=>new Date(z).toLocaleString("de-DE",{weekday:"short",hour:"2-digit",minute:"2-digit"});
+const PL={youtube:["YouTube","yt"],instagram:["Instagram","ig"],tiktok:["TikTok","tt"]};
+const FLOWS={cold_open:"Pointe zuerst",story:"Story",reaction:"Reaktion zuerst",short:"Kurz",question:"Frage"};
+const flowName=f=>FLOWS[String(f||"").replace(/_neu$/,"")]||f||"Clip";
+const LOOKS=[{n:"Klassik",hl:"#FFE600",cue:"WAIT FOR IT",d:"3 Wörter · Gelb · Zoom"},{n:"Punchy",hl:"#22c55e",cue:"",d:"2 Wörter · Grün · kräftige Farben"},{n:"Hype",hl:"#FF4D4D",cue:"WATCH THIS",d:"1 Wort · Rot · hoher Kontrast"},{n:"Clean",hl:"#38BDF8",cue:"",d:"3 Wörter · Blau · ruhig, ohne Zoom"},{n:"Warm",hl:"#F472B6",cue:"WAIT…",d:"2 Wörter · Pink · warmer Look"}];
+function toast(t,err){const d=document.createElement("div");d.className="tst"+(err?" err":"");d.innerHTML=I(err?"alert":"check")+`<span>${esc(t)}</span>`;$("#toast").appendChild(d);setTimeout(()=>{d.style.opacity=0;d.style.transition=".3s"},3600);setTimeout(()=>d.remove(),4000)}
+async function api(p,b){const r=await fetch(p,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b||{})});const j=await r.json();if(j.error){toast(j.error,1);throw j}return j}
+const typing=()=>{const a=document.activeElement;return a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)};
+async function load(force){try{const t=await (await fetch("/api/fabrik")).text();if(t===lastS&&!force)return;lastS=t;S=JSON.parse(t);
+ if(!force&&typing()){rail();top_();return}render()}catch(e){$("#main").innerHTML=`<div class="card empty">${I("alert")}<b>Server nicht erreichbar</b><span>„Dashboard starten.bat“ doppelklicken.</span></div>`}}
+setInterval(()=>load(),4000);
+/* =============================================================== Tooltip (positioniert sich selbst, nie außerhalb des Fensters) */
+(()=>{const T=$("#tip");let cur=null;
+ document.addEventListener("mouseover",e=>{const el=e.target.closest("[data-tip]");if(el===cur)return;cur=el;if(!el){T.className="";return}
+  T.innerHTML=esc(el.dataset.tip)+(el.dataset.kbd?`<kbd>${esc(el.dataset.kbd)}</kbd>`:"");T.className="";T.style.left="0px";T.style.top="0px";
+  const r=el.getBoundingClientRect(),w=T.offsetWidth,h=T.offsetHeight,m=8;let top=r.top-h-m;if(top<70)top=r.bottom+m;
+  let left=r.left+r.width/2-w/2;left=Math.max(10,Math.min(innerWidth-w-10,left));if(top+h>innerHeight-8)top=Math.max(8,r.top-h-m);
+  T.style.left=left+"px";T.style.top=top+"px";requestAnimationFrame(()=>T.className="on")});
+ document.addEventListener("scroll",()=>{T.className="";cur=null},true);document.addEventListener("mousedown",()=>{T.className="";cur=null})})();
+/* =============================================================== Navigation */
+const NAV=[["Täglich",[["heute","film","Clips","1"],["live","radio","Live & Archiv","2"],["plan","cal","Posting-Plan","3"]]],
+ ["Auswerten",[["analyse","chart","Analyse","4"],["wissen","book","Wissen & Trends","5"]]],
+ ["Einstellen",[["streamer","user","Streamer","6"],["autopilot","bot","Autopilot","7"]]]];
+let WTAB=localStorage.getItem("wt")||"akademie";
+const TITLES={heute:["Clips","Alle Clips der letzten Tage – ansehen, bearbeiten, posten"],live:["Live & Archiv","Jeder Stream, jede Chat-Nachricht – automatisch protokolliert"],plan:["Posting-Plan","Wann welcher Clip wo online geht"],analyse:["Analyse","Was bei deinen Clips wirklich funktioniert"],streamer:["Streamer","Für wen SoloCut arbeitet – und woher die Momente kommen"],autopilot:["Autopilot","Was im Hintergrund automatisch passiert"],trends:["Trends & Stil","Was gerade viral geht – und wie es geschnitten ist"],wissen:["Wissen & Trends","Einsteiger-Wissen, Regelwerk und was gerade viral geht – an einem Ort"],akademie:["Akademie","Alles Wichtige für Einsteiger – kurz und ehrlich"]};
+function go(p){if(p==="trends"||p==="akademie"){WTAB=p;p="wissen"}PAGE=p;localStorage.setItem("fp",p);SEL.clear();SELMODE=false;render();scrollTo(0,0);if(p==="live"){lvLast="";loadLive()}}
+const posted=c=>(c.uploads||[]).length>0||(c.erledigt||[]).length>0;
+const up=(c,p)=>(c.uploads||[]).find(u=>u.plattform===p);
+const planOf=c=>(S.plan||[]).filter(x=>x.path===c.path&&x.status==="geplant");
+const runJobs=()=>(S.jobs||[]).filter(j=>j.status==="laeuft");
+function rail(){const A=S.autopilot||{},W=S.waechter||{},L=(S.live||{}).aufnahme,neu=S.clips.filter(c=>!posted(c)).length;
+ $("#rail").innerHTML=`<div class="brand"><div class="lg">${I("logo","lg")}</div><div><b>SoloCut</b><small>Ein Streamer · vollautomatisch</small></div></div>
+ ${NAV.map(([s,items])=>`<div class="sect">${s}</div>`+items.map(([k,ic,l,kb])=>`<button class="nav ${PAGE===k?"on":""}" onclick="go('${k}')"${tip(l,"Alt+"+kb)}>${I(ic)}<span>${l}</span>${k==="heute"&&neu?`<span class="cnt">${neu}</span>`:""}${k==="live"&&L?`<span class="ld"></span>`:""}</button>`).join("")).join("")}
+ <div class="sect">System</div><a class="nav" href="/alt"${tip("YouTube, Instagram, TikTok und Telegram verbinden.")}>${I("link")}<span>Konten verbinden</span>${I("ext","sm")}</a>
+ <div class="railfoot">
+  <div class="stat" onclick="go('autopilot')"${tip(A.an?"Der Autopilot arbeitet im Hintergrund – auch wenn diese Seite zu ist.":"Autopilot ist aus. Klicken zum Einschalten.")}><span class="dot ${A.an?"ok":""}"></span>Autopilot ${A.an?"aktiv":"aus"}</div>
+  <div class="stat" onclick="go('live')"${tip(L?"Live-Aufnahme läuft.":W.laeuft?"Der Stream-Wächter prüft jede Minute, ob der Streamer live ist.":"Stream-Wächter läuft nicht.")}><span class="dot ${L?"live":W.laeuft?"ok":"wa"}"></span>${L?"LIVE · nimmt auf":W.laeuft?"Wächter aktiv":"Wächter aus"}</div>
+  <div class="stat" onclick="go('streamer')"${tip("Der Streamer, für den die Fabrik arbeitet.")}>${I("user","sm")}<span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(S.cfg.name||"Streamer offen")}</span></div></div>`}
+function top_(){const [t,sub]=TITLES[PAGE]||TITLES.heute,J=runJobs();
+ $("#top").innerHTML=`<div><h1>${t}</h1><div class="crumb">${sub}</div></div><div class="sp"></div>
+ <div class="search" onclick="palette()"${tip("Alles finden und jede Aktion starten","Strg+K")}>${I("search")}<span class="grow">Suchen oder Aktion …</span><kbd>Strg K</kbd></div>
+ <div style="position:relative"><button class="btn ic ${J.length?"primary":""}" onclick="JOBSOPEN=!JOBSOPEN;top_()"${tip(J.length?J.length+" Aufgabe(n) laufen gerade":"Aufgaben & Verlauf")}>${J.length?`<span class="spin"></span>`:I("bell")}</button>${JOBSOPEN?jobsDrop():""}</div>
+ <button class="btn ic ghost" onclick="shortcuts()"${tip("Tastenkürzel","?")}>${I("kbd")}</button>`}
+function jobsDrop(){const J=(S.jobs||[]).slice(0,8);return `<div class="drop"><div class="lbl" style="padding:6px 8px 2px">Aufgaben</div>${J.length?J.map(j=>`<div class="list"><div class="it" style="padding:9px 8px"><span class="ico ${j.status==="laeuft"?"ac":j.status==="fertig"?"ok":"er"}">${j.status==="laeuft"?`<span class="spin"></span>`:I(j.status==="fertig"?"check":"alert")}</span><div class="t"><span>${esc(j.label)}</span><small>${j.status==="laeuft"?"läuft …":j.status==="fertig"?"fertig":"Fehler – Details unter Streamer"}</small></div></div></div>`).join(""):`<div class="empty">${I("bell")}Keine Aufgaben.</div>`}</div>`}
+function render(){if(!S)return;rail();top_();const f={heute,live,plan,analyse,streamer,autopilot,wissen:wissenSeite}[PAGE]||heute;$("#main").innerHTML=f();batchBar();if(OPEN)studio();afterRender()}
+function afterRender(){$$(".thumb[data-v]").forEach(t=>{t.onmouseenter=()=>{if(t.querySelector("video"))return;const v=document.createElement("video");v.src=t.dataset.v;v.muted=true;v.autoplay=true;v.loop=true;v.playsInline=true;t.prepend(v)};t.onmouseleave=()=>{const v=t.querySelector("video");if(v)v.remove()}})}
+/* =============================================================== CLIPS */
+function heute(){const c=S.cfg,ziel=c.clips_pro_tag||50,eur=c.euro_pro_100k||100,goalV=100000*(100/eur);
+ let list=S.clips.filter(x=>FILTER==="alle"||(FILTER==="neu"&&!posted(x))||(FILTER==="gepostet"&&posted(x))||(FILTER==="top"&&(x.score||0)>=8)||(FILTER==="geplant"&&planOf(x).length));
+ list=list.sort({score:(a,b)=>(b.score||0)-(a.score||0),neu:(a,b)=>(b.erstellt||b.file).localeCompare(a.erstellt||a.file),kurz:(a,b)=>(a.laenge||0)-(b.laenge||0)}[SORT]);
+ const fj=runJobs().find(j=>j.kind==="fabrik");const cnt=k=>S.clips.filter(x=>k==="neu"?!posted(x):k==="top"?(x.score||0)>=8:k==="geplant"?planOf(x).length:k==="gepostet"?posted(x):1).length;
+ return `<div class="grid g4">
+  ${kpi("film","Clips heute",`${S.heute_erstellt}<small> / ${ziel}</small>`,`<div class="bar"><div style="width:${Math.min(100,S.heute_erstellt/ziel*100)}%"></div></div>`,"Von der Fabrik heute geschnittene Clips. Tagesziel unter „Streamer & Quellen“.")}
+  ${kpi("send","Heute gepostet",S.kpi.gepostet_heute,`<span class="h">auf allen Plattformen</span>`,"Alle Uploads mit heutigem Datum.")}
+  ${kpi("eye","Aufrufe gesamt",fmt(S.kpi.aufrufe),`<span class="h">alle 3 h automatisch aktualisiert</span>`,"Summe der zuletzt gemessenen Aufrufe aller geposteten Clips.")}
+  ${kpi("euro","Verdient (geschätzt)",fmt(S.kpi.euro)+" €",`<div class="bar okc"><div style="width:${Math.min(100,S.kpi.aufrufe/goalV*100)}%"></div></div>`,`Aufrufe × ${eur} € je 100.000. Balken = Fortschritt zum Tagesziel von 100 €.`)}</div>
+ ${coach()}
+ <div class="toolbar"><div class="seg">${[["neu","Offen"],["top","Top-Score"],["geplant","Geplant"],["gepostet","Gepostet"],["alle","Alle"]].map(([k,l])=>`<button class="${FILTER===k?"on":""}" onclick="FILTER='${k}';localStorage.setItem('ff','${k}');render()">${l} <span class="dim">${cnt(k)}</span></button>`).join("")}</div>
+  <div class="seg">${[["score","flame","Nach Score"],["neu","clock","Neueste zuerst"],["kurz","sort","Kürzeste zuerst"]].map(([k,ic,l])=>`<button class="${SORT===k?"on":""}" onclick="SORT='${k}';localStorage.setItem('fs','${k}');render()"${tip(l)}>${I(ic)}</button>`).join("")}</div>
+  <div class="seg">${[[170,"grid2","Kompakt"],[208,"grid","Normal"],[260,"layers","Groß"]].map(([w,ic,l])=>`<button class="${DENS===w?"on":""}" onclick="DENS=${w};localStorage.setItem('fd',${w});render()"${tip(l)}>${I(ic)}</button>`).join("")}</div>
+  <button class="btn sm ${SELMODE?"primary":""}" onclick="SELMODE=!SELMODE;if(!SELMODE)SEL.clear();render()"${tip("Mehrere Clips auswählen, um sie gemeinsam einzuplanen, zu posten, herunterzuladen oder zu löschen.","S")}>${I("select")}Auswählen</button>
+  <div class="grow"></div>
+  <button class="btn" ${fj?"disabled":""} onclick="fab('recycle')"${tip("Neue Varianten aus den stärksten Momenten – anderer Hook, anderer Look. Kostet keine KI.")}>${I("recycle")}Recyceln</button>
+  <button class="btn" ${fj?"disabled":""} onclick="fab('scan')"${tip("Sucht jetzt neue Streams, VODs und Zuschauer-Clips und schneidet daraus Clips. Läuft sonst automatisch alle 2 h.","N")}>${fj?`<span class="spin"></span>Fabrik arbeitet`:I("plus")+"Neue Clips holen"}</button>
+  <button class="btn primary" onclick="postBest(this)"${tip("Postet von jedem Moment die beste offene Variante – bis zu 5 Clips – auf YouTube und Instagram. Erster Klick fragt nach.")}>${I("send")}Beste posten</button></div>
+ ${list.length?`<div class="clips ${SELMODE?"selmode":""}" style="--cw:${DENS}px">${list.map(card).join("")}</div>`
+  :`<div class="card empty">${I("film")}<b>${S.clips.length?"Keine Clips in diesem Filter":"Noch keine Clips"}</b><span>${S.clips.length?"Wähle oben einen anderen Filter.":S.cfg.name?"Die Fabrik holt gleich die ersten – oder klick „Neue Clips holen“.":"Trag unter „Streamer & Quellen“ den Streamer ein. Danach entstehen die Clips von allein."}</span></div>`}`}
+function kpi(ic,l,v,h,t){return `<div class="card kpi hov"${tip(t)}><div class="l">${I(ic)}${l}</div><div class="v">${v}</div>${h}</div>`}
+function coach(){const V=S.verbindungen||{},A=S.autopilot||{},in24=(S.plan||[]).filter(x=>x.status==="geplant"&&new Date(x.zeit)-Date.now()<864e5).length,tt=S.clips.filter(c=>(c.erledigt||[]).includes("tiktok")).length,offen=S.clips.filter(c=>!posted(c)).length;
+ const T=[[!!S.cfg.name,"user","Streamer eintragen","Ohne Namen weiß die Fabrik nicht, wen sie clippen soll.","Eintragen","go('streamer')"],
+  [(V.youtube||{}).verbunden&&(V.instagram||{}).verbunden,"link","YouTube & Instagram verbunden","Für Ein-Klick-Posten und Autopilot.","Verbinden","location.href='/alt'"],
+  [!!A.an,"bot","Autopilot eingeschaltet","Holt, schneidet, plant und postet – auch nachts.","Einschalten","go('autopilot')"],
+  [in24>=5,"cal",`Posting-Plan für 24 h gefüllt (${in24})`,"Ein voller Plan = jeden Tag Reichweite.","Auto-Plan","planAuto()"],
+  [tt>=3||!offen,"tt",`3 Clips auf TikTok (${Math.min(tt,3)}/3)`,"TikTok-Upload per Hand: TT-Knopf, Datei reinziehen, Strg+V.","Top-Clip","FILTER='top';render()"],
+  [!!(V.telegram||{}).verbunden,"bell","Handy-Benachrichtigung","Jeder Post und jeder Live-Start aufs Handy.","Einrichten","go('autopilot')"],
+  [!!S.ig_stats,"chart","Instagram-Statistik freigeschaltet","Sonst sieht die Lernschleife keine Instagram-Aufrufe.","Anleitung","go('akademie')"]];
+ const done=T.filter(t=>t[0]).length;if(done===T.length)return "";
+ const open=localStorage.getItem("coach")!=="zu";
+ return `<div class="card mt2"><div class="ch" style="margin:0"><h2>${I("target")}Einrichtung <span class="dim" style="font-weight:600">${done} von ${T.length} erledigt</span></h2><div class="row"><div class="bar" style="width:160px;margin:0"><div style="width:${done/T.length*100}%"></div></div><button class="btn sm ghost ic" onclick="localStorage.setItem('coach','${open?"zu":"auf"}');render()"${tip(open?"Einklappen":"Ausklappen")}>${I(open?"x":"right")}</button></div></div>
+ ${open?`<div class="list mt">${T.map(([ok,ic,t,h,b,fn])=>`<div class="it ${ok?"done":""}"><span class="ico ${ok?"ok":""}">${I(ok?"check":ic)}</span><div class="t"><span>${t}</span><small>${h}</small></div>${ok?"":`<button class="btn sm" onclick="${fn}">${b}${I("right","sm")}</button>`}</div>`).join("")}</div>`:""}</div>`}
+function card(c){const hot=(c.score||0)>=8,pl=planOf(c),sel=SEL.has(c.path);
+ return `<div class="clip ${sel?"sel":""}"><div class="thumb" data-v="/media/${encodeURI(c.path)}" style="background-image:url('/media/${encodeURI(c.thumb)}')" onclick="${SELMODE?`togSel('${esc(c.path)}')`:`openClip('${esc(c.path)}')`}">
+  <div class="chk" onclick="event.stopPropagation();togSel('${esc(c.path)}')">${sel?I("check","sm"):""}</div>
+  ${c.score?`<span class="ov otl score ${hot?"hi":""}"${tip("Viral-Potenzial laut KI (1–10). Ab 8 zuerst posten.")}>${I("flame","sm")}${c.score}</span>`:""}
+  ${c.laenge?`<span class="ov otr">${(c.qualitaet||{}).score<60?`<span style="color:var(--wa)"${tip("Qualitätsprüfung nicht bestanden – wird nicht automatisch gepostet")}>${I("alert","sm")}</span>`:""}${Math.round(c.laenge)}s</span>`:""}<span class="ov obl">${esc(flowName(c.flow))}${c.recycling?" · Recycelt":""}</span>
+  ${c.bereich&&c.bereich!=="freigegeben"?`<span class="ov" style="top:34px;left:8px;background:${c.bereich==="sichtung"?"rgba(242,169,59,.95)":"rgba(255,90,90,.95)"};color:#111;font-weight:700"${tip(c.bereich==="sichtung"?"Unter der Schwelle – nur zur Sichtung, nicht freigegeben. Du entscheidest.":"Von der automatischen Endprüfung verworfen – nicht freigegeben. Du entscheidest.")}>${c.bereich==="sichtung"?"Sichtung":"Endprüfung ✗"}${c.punkte?" · "+c.punkte+" P.":""}</span>`:c.punkte?`<span class="ov" style="top:34px;left:8px;background:rgba(46,194,126,.95);color:#111;font-weight:700">Freigegeben · ${c.punkte} P.</span>`:""}
+  ${pl.length?`<span class="ov obr" style="background:rgba(91,130,255,.9)"${tip("Eingeplant: "+pl.map(x=>PL[x.plattform][0]+" "+dt(x.zeit)).join(", "))}>${I("cal","sm")}${dt(pl[0].zeit)}</span>`:""}
+  <div class="playh"><span>${I("play")}</span></div></div>
+ <div class="cb"><div class="hook"${tip(c.hook||c.file)}>${esc(c.hook||c.file)}</div><div class="pf">${pbtn(c,"youtube")}${pbtn(c,"instagram")}${pbtn(c,"tiktok")}</div></div></div>`}
+function pbtn(c,p,lang){const u=up(c,p),[nm,ic]=PL[p],busy=runJobs().some(j=>j.kind==="publish"&&j.label.includes(c.file)&&j.label.includes(p)),key=c.path+p,lab=lang?nm:"";
+ if(u&&u.url)return `<a class="pb done" href="${esc(u.url)}" target="_blank" rel="noopener"${tip("Auf "+nm+" gepostet – öffnet den Post.")}>${I("check","sm")}${I(ic,"sm")}${lab}</a>`;
+ if(p==="tiktok"&&(c.erledigt||[]).includes("tiktok"))return `<button class="pb done" onclick="ttUndo('${esc(c.path)}')"${tip("Als auf TikTok hochgeladen markiert. Klicken nimmt die Markierung zurück.")}>${I("check","sm")}${I(ic,"sm")}${lab}</button>`;
+ if(busy)return `<span class="pb"><span class="spin"></span></span>`;
+ if(p==="tiktok")return `<button class="pb" onclick="ttUp('${esc(c.path)}')"${tip("Öffnet TikTok Studio, zeigt die Datei im Explorer und kopiert die Caption. Datei ins Fenster ziehen, Strg+V, Posten.")}>${I(ic,"sm")}${lab||"TT"}</button>`;
+ const conn=(S.verbindungen[p]||{}).verbunden;
+ return `<button class="pb ${ARM[key]?"arm":""}" ${conn?"":"disabled"} onclick="pub('${esc(c.path)}','${p}')"${tip(conn?(ARM[key]?"Nochmal klicken = jetzt öffentlich posten":"Jetzt auf "+nm+" posten (erster Klick fragt nach)"):nm+" ist nicht verbunden – unter „Konten verbinden“.")}>${ARM[key]?"Posten?":I(ic,"sm")+(lab||(p==="youtube"?"YT":"IG"))}</button>`}
+async function pub(path,p){const key=path+p;if(!ARM[key]){ARM[key]=1;render();setTimeout(()=>{delete ARM[key];render()},5000);return}delete ARM[key];
+ const c=S.clips.find(x=>x.path===path);await api("/api/publish",{path,plattformen:[p],caption:c.caption,titel:(c.hook||"").slice(0,95)});toast("Wird auf "+PL[p][0]+" gepostet …");load(true)}
+async function ttUp(path){const c=S.clips.find(x=>x.path===path);window.open("https://www.tiktok.com/tiktokstudio/upload","_blank");await api("/api/reveal",{path});
+ try{await navigator.clipboard.writeText(c.caption)}catch(e){}await api("/api/fabrik/erledigt",{path,plattform:"tiktok",an:true});toast("Caption kopiert – Datei ins TikTok-Fenster ziehen, Strg+V, posten");load(true)}
+async function ttUndo(path){await api("/api/fabrik/erledigt",{path,plattform:"tiktok",an:false});load(true)}
+async function fab(m){await api("/api/fabrik/start",{modus:m,n:m==="clips"?8:10});toast({scan:"Fabrik sucht neue Streams …",clips:"Zuschauer-Clips werden geholt …",recycle:"Recycling läuft …"}[m]);load(true)}
+let bestArm=0;async function postBest(b){if(Date.now()-bestArm>5000){bestArm=Date.now();b.innerHTML=I("send")+"Ja, jetzt 5 posten";b.classList.add("arm");setTimeout(()=>{if(b.isConnected){b.innerHTML=I("send")+"Beste posten";b.classList.remove("arm")}},5000);return}
+ const seen=new Set(),pick=[];[...S.clips].filter(c=>!posted(c)).sort((a,b)=>(b.score||0)-(a.score||0)).forEach(c=>{if(pick.length<5&&!seen.has(c.moment)){seen.add(c.moment);pick.push(c)}});
+ const pl=["youtube","instagram"].filter(p=>(S.verbindungen[p]||{}).verbunden);if(!pick.length||!pl.length)return toast(pick.length?"Keine Plattform verbunden":"Keine offenen Clips",1);
+ toast(`${pick.length} Clips werden nacheinander gepostet …`);
+ for(const c of pick){try{await api("/api/publish",{path:c.path,plattformen:pl,caption:c.caption,titel:(c.hook||"").slice(0,95)})}catch(e){}
+  await new Promise(r=>{const t=setInterval(async()=>{await load(true);if(!runJobs().some(j=>j.kind==="publish")){clearInterval(t);r()}},4000)})}
+ toast(`${pick.length} Clips gepostet`);load(true)}
+/* ---- Auswahl & Stapel */
+function togSel(p){SEL.has(p)?SEL.delete(p):SEL.add(p);if(SEL.size)SELMODE=true;render()}
+function batchBar(){const b=$("#batch");if(!SEL.size||PAGE!=="heute"){b.className="batch";return}b.className="batch on";
+ b.innerHTML=`<b>${SEL.size} ausgewählt</b><span class="dim">|</span><button class="btn sm" onclick="batchPlan('youtube')">${I("cal","sm")}YouTube planen</button><button class="btn sm" onclick="batchPlan('instagram')">${I("cal","sm")}Instagram planen</button>
+ <button class="btn sm" onclick="batchDown()">${I("down","sm")}Download</button><button class="btn sm danger" onclick="batchDel(this)">${I("trash","sm")}Löschen</button><button class="btn sm ghost ic" onclick="SEL.clear();SELMODE=false;render()"${tip("Auswahl aufheben","Esc")}>${I("x","sm")}</button>`}
+async function batchPlan(p){let n=0;for(const path of SEL){if(!planOf({path}).some(x=>x.plattform===p)){await api("/api/plan/add",{path,plattform:p});n++}}toast(`${n} Clips für ${PL[p][0]} eingeplant`);SEL.clear();SELMODE=false;load(true)}
+function batchDown(){[...SEL].forEach((p,i)=>setTimeout(()=>{const a=document.createElement("a");a.href="/media/"+encodeURI(p);a.download=p.split("/").pop();document.body.appendChild(a);a.click();a.remove()},i*400));toast(`${SEL.size} Downloads gestartet`)}
+let bdArm=0;async function batchDel(b){if(Date.now()-bdArm>4000){bdArm=Date.now();b.innerHTML=I("trash","sm")+"Wirklich löschen?";b.classList.add("arm");return}for(const p of SEL)await api("/api/fabrik/loeschen",{path:p});toast(`${SEL.size} Clips gelöscht`);SEL.clear();SELMODE=false;load(true)}
+/* =============================================================== STUDIO */
+function visibleClips(){return $$(".clip .thumb[data-v]").map(t=>decodeURI(t.dataset.v.replace("/media/","")))}
+function openClip(p){OPEN=p;MTAB="vorschau";ED={};studio(true)}
+function closeM(){OPEN=null;$("#modal").innerHTML="";$("#modal").dataset.k="";render()}
+function nav(d){const L=visibleClips(),i=L.indexOf(OPEN);if(i<0)return;const n=L[(i+d+L.length)%L.length];if(n){OPEN=n;ED={};studio(true)}}
+const editBusy=c=>runJobs().some(j=>j.kind==="edit"&&j.label.includes(c.file));
+function studio(force){const c=S.clips.find(x=>x.path===OPEN);if(!c){OPEN=null;$("#modal").innerHTML="";return}
+ const key=[OPEN,MTAB,c.bearbeitet,JSON.stringify(planOf(c)),JSON.stringify(c.uploads),editBusy(c),JSON.stringify(c.erledigt)].join("|");
+ if(!force&&$("#modal video")&&$("#modal").dataset.k===key)return;
+ if(!ED.path||ED.path!==c.path)ED={path:c.path,hook:c.hook,caption:c.caption,start:0,ende:0,look:c.look??0,headline:true};
+ const vkey=OPEN+"|"+(c.bearbeitet||""),keep=$("#modal .stage")&&$("#modal").dataset.v===vkey;
+ $("#modal").dataset.k=key;$("#modal").dataset.p=OPEN;$("#modal").dataset.v=vkey;
+ const TABS=[["vorschau","eye","Übersicht"],["schnitt","cut","Schnitt"],["text","type","Text"],["ut","type","Untertitel"],["stil","palette","Stil"]];
+ const stage=`<div class="stage"><div class="vw"><video src="/media/${encodeURI(c.path)}?v=${encodeURIComponent(c.bearbeitet||"0")}" controls autoplay loop onloadedmetadata="hlPrev()"></video><div id="hlv" class="hlv"><div class="hlb"><span class="hlt"></span></div><span class="hlk">Vorschau neue Überschrift</span></div></div>
+  <div class="row"><button class="btn sm ghost ic" onclick="nav(-1)"${tip("Vorheriger Clip","←")}>${I("left")}</button><span class="dim small">${esc(c.file)}</span><button class="btn sm ghost ic" onclick="nav(1)"${tip("Nächster Clip","→")}>${I("right")}</button></div></div>`;
+ const panel=`<div class="ph"><span class="tag ${(c.score||0)>=8?"ok":""}">${I("flame","sm")}${c.score||"–"}/10</span><span class="tag">${esc(flowName(c.flow))}</span><h3>${esc(c.hook)}</h3><button class="btn sm ghost ic" onclick="closeM()"${tip("Schließen","Esc")}>${I("x")}</button></div>
+ <div class="tabs">${TABS.map(([k,ic,l])=>`<button class="tab ${MTAB===k?"on":""}" onclick="MTAB='${k}';studio(1)">${I(ic)}${l}</button>`).join("")}</div>
+ <div class="pc">${({vorschau:tabInfo,schnitt:tabCut,text:tabText,ut:tabUT,stil:tabStyle}[MTAB])(c)}</div>
+ ${MTAB==="vorschau"?`<div class="pfoot"><button class="btn sm" onclick="api('/api/reveal',{path:'${esc(c.path)}'})">${I("folder","sm")}Im Ordner zeigen</button><a class="btn sm" href="/media/${encodeURI(c.path)}" download>${I("down","sm")}Download</a><div class="grow"></div><button class="btn sm danger" onclick="del(this,'${esc(c.path)}')"${tip("Löscht den Clip endgültig. Erster Klick fragt nach.")}>${I("trash","sm")}Löschen</button></div>`
+ :c.editierbar?`<div class="pfoot"><span class="dim small grow">${editBusy(c)?"Wird neu geschnitten …":"Änderungen werden lokal gerendert (ca. 1 Min., ohne KI-Kosten)."}</span>
+  <button class="btn" ${editBusy(c)?"disabled":""} onclick="edGo(true)"${tip("Original bleibt, zusätzliche Variante entsteht.")}>${I("plus","sm")}Als Variante</button>
+  <button class="btn primary" ${editBusy(c)?"disabled":""} onclick="edGo(false)">${editBusy(c)?`<span class="spin"></span>Rendert …`:I("cut","sm")+"Übernehmen"}</button></div>`:""}`;
+ if(keep)$("#modal .panel").innerHTML=panel;
+ else $("#modal").innerHTML=`<div class="modal" onclick="if(event.target===this)closeM()"><div class="studio">${stage}<div class="panel">${panel}</div></div></div>`;
+ if(MTAB==="schnitt"&&c.editierbar)loadStrip(c);if(MTAB==="ut")loadUT(c);hlPrev()}
+function tabInfo(c){const sd=c.score_details||{},pl=planOf(c);
+ const Q=c.qualitaet||{};
+ return `${c.zusammenfassung?`<div class="note">${I("info")}<span>${esc(c.zusammenfassung)}</span></div>`:""}
+ <div class="grid g3" style="gap:10px">
+  <div class="card" style="padding:12px"${tip("Zwei KIs bewerten jeden Moment unabhängig: der Planer und ein strenger Gutachter (zählt doppelt).")}><div class="lbl" style="margin-bottom:4px">${I("users","sm")}Gutachter</div><b>${c.score_gutachter??"–"}/10</b> <span class="dim small">Planer ${c.score_planer??c.score??"–"}</span></div>
+  <div class="card" style="padding:12px"${tip(Q.hinweise&&Q.hinweise.length?"Gefunden: "+Q.hinweise.join(", "):"Technisch geprüft: kein schwarzes Bild, kein Standbild, keine lange Stille, Gesicht im Bild.")}><div class="lbl" style="margin-bottom:4px">${I("shield","sm")}Qualität</div><b style="color:${Q.score==null?"var(--tx)":Q.score>=80?"var(--ok)":Q.score>=60?"var(--wa)":"var(--er)"}">${Q.score??"–"}</b><span class="dim small"> / 100</span></div>
+  <div class="card" style="padding:12px"${tip("Der virtuelle Kameramann schwenkt mit, wenn sich der Streamer bewegt. Das Titelbild ist automatisch das schärfste Bild mit der stärksten Mimik.")}><div class="lbl" style="margin-bottom:4px">${I("eye","sm")}Kamera</div><b>${c.kamera?c.kamera+" Schwenks":"fest"}</b><span class="dim small">${c.cover_ms!=null?" · Titelbild "+(c.cover_ms/1000).toFixed(1)+" s":""}</span></div></div>
+ ${c.gutachten?`<div class="note ac">${I("users")}<span><b>Gutachter:</b> ${esc(c.gutachten)}${c.hook_gutachter?" · Hook vom Gutachter verbessert":""}</span></div>`:""}
+ ${Q.score!=null&&Q.score<60?`<div class="note wa">${I("alert")}<span>Qualitätsprüfung nicht bestanden (${esc((Q.hinweise||[]).join(", "))}) – der Autopilot postet diesen Clip nicht automatisch.</span></div>`:""}
+ ${Object.keys(sd).length?`<div><div class="lbl">${I("star","sm")}Viral-Analyse</div>${[["hook","Hook-Stärke"],["emotion","Emotion"],["verstaendlich","Verständlich"],["trend","Trend-Bezug"]].filter(([k])=>sd[k]!=null).map(([k,l])=>`<div class="sb"><span>${l}</span><div class="t"><div style="width:${sd[k]*10}%"></div></div><b>${sd[k]}</b></div>`).join("")}</div>`:""}
+ <div><div class="lbl">${I("send","sm")}Jetzt posten</div><div class="pf">${pbtn(c,"youtube",1)}${pbtn(c,"instagram",1)}${pbtn(c,"tiktok",1)}</div></div>
+ <div><div class="lbl">${I("cal","sm")}Einplanen</div><div class="row">${["youtube","instagram"].map(p=>{const g=pl.find(x=>x.plattform===p);return g?`<button class="btn sm ok" onclick="planDel('${g.id}')"${tip("Klicken = aus dem Plan nehmen")}>${I(PL[p][1],"sm")}${dt(g.zeit)}${I("x","sm")}</button>`:`<button class="btn sm" onclick="planAdd('${esc(c.path)}','${p}')"${tip("Nächster freier Slot zur US-Hauptzeit. Der Autopilot postet pünktlich.")}>${I(PL[p][1],"sm")}${PL[p][0]} planen</button>`}).join("")}</div></div>
+ <div><div class="row between"><div class="lbl" style="margin:0">${I("type","sm")}Caption</div><button class="btn sm ghost" onclick="cp(${esc(JSON.stringify(c.caption))})">${I("copy","sm")}Kopieren</button></div><pre class="cap mt" style="margin-top:8px">${esc(c.caption)}</pre></div>
+ <div class="row dim small">${I("clock","sm")}${c.laenge||"?"} s · ${I("palette","sm")}${esc((LOOKS[c.look]||{n:"Standard"}).n)}${c.aufrufe?` · ${I("eye","sm")}${fmt(c.aufrufe)} Aufrufe`:""}${c.bearbeitet?" · bearbeitet":""}</div>`}
+function cp(t){navigator.clipboard.writeText(t);toast("Kopiert")}
+function tabCut(c){if(!c.editierbar)return `<div class="note wa">${I("alert")}<span>Das Quellmaterial dieses Clips ist nicht mehr vorhanden – Schnitt nicht möglich.</span></div>`;
+ const s=STRIP[c.path];
+ return `<div><div class="lbl">${I("film","sm")}Timeline · Quellmaterial</div>
+  ${s&&s.bild?`<div class="tl" id="tl"><div class="fs" style="background-image:url('/media/${encodeURI(s.bild)}')"></div><div class="wv" style="background-image:url('/media/${encodeURI(s.welle)}')"></div><div class="shade"></div>${(s.segmente||[]).map((g,i)=>`<div class="sg" data-i="${i}"${tip(`Teil ${i+1} im Clip · ${ROLLE[g.rolle]||g.rolle||""}`)}><span>${i+1}</span></div>`).join("")}<div class="hd l" data-h="l"${tip("Anfang des Clips ziehen (Teil 1)")}></div><div class="hd r" data-h="r"${tip("Ende des Clips ziehen (letzter Teil)")}></div></div>
+   <div class="tlx"><span>${hms(s.von)}</span><span id="tlinfo"></span><span>${hms(s.bis)}</span></div>`
+  :`<div class="tl" style="display:grid;place-items:center"><span class="row dim"><span class="spin"></span>Filmstreifen wird erzeugt …</span></div>`}</div>
+ <div class="grid g2"><div class="card" style="padding:14px"><div class="lbl">Anfang</div><div class="row between"><span class="step"><button class="btn sm ic" onclick="edS('start',.5)"${tip("0,5 s früher")}>${I("left","sm")}</button><button class="btn sm ic" onclick="edS('start',-.5)"${tip("0,5 s später")}>${I("right","sm")}</button></span><b>${ED.start>0?ED.start.toFixed(1)+" s früher":ED.start<0?(-ED.start).toFixed(1)+" s später":"Original"}</b></div><div class="dim small mt">Später anfangen = schneller zur Sache (meist besser).</div></div>
+ <div class="card" style="padding:14px"><div class="lbl">Ende</div><div class="row between"><span class="step"><button class="btn sm ic" onclick="edS('ende',-.5)"${tip("0,5 s kürzer")}>${I("left","sm")}</button><button class="btn sm ic" onclick="edS('ende',.5)"${tip("0,5 s länger")}>${I("right","sm")}</button></span><b>${ED.ende>0?"+"+ED.ende.toFixed(1)+" s":ED.ende<0?ED.ende.toFixed(1)+" s":"Original"}</b></div><div class="dim small mt">Kürzer = höhere Durchsehrate.</div></div></div>
+ <div class="note">${I("info")}<span>Die blauen Kästen sind die Teile des Clips, die Zahl zeigt die Reihenfolge im fertigen Video. Mit den weißen Griffen ziehst du Anfang und Ende. Pausen werden beim Rendern automatisch herausgeschnitten.</span></div>`}
+async function loadStrip(c){if(STRIP[c.path])return tlInit();try{STRIP[c.path]=await (await fetch("/api/filmstrip?path="+encodeURIComponent(c.path))).json();if(STRIP[c.path].error){toast(STRIP[c.path].error,1);return}if(OPEN===c.path&&MTAB==="schnitt")studio(1)}catch(e){}}
+const ROLLE={cold_open:"Pointe vorab",kontext:"Vorgeschichte",pointe:"Höhepunkt",reaktion:"Reaktion",loop:"Loop-Ende",hook:"Hook",aufbau:"Aufbau"};
+function tlInit(){const c=S.clips.find(x=>x.path===OPEN),s=STRIP[OPEN],tl=$("#tl");if(!tl||!s||!c)return;const segs=s.segmente,A=s.von,R=s.bis-s.von,n=segs.length-1,P=t=>(t-A)/R*100;
+ const draw=()=>{let dur=0;segs.forEach((g,i)=>{const v=i===0?Math.min(g.von-ED.start,g.bis-.8):g.von,b=i===n?Math.max(g.bis+ED.ende,g.von+.8):g.bis;dur+=b-v;
+   const el=tl.querySelector(`.sg[data-i="${i}"]`);el.style.left=P(v)+"%";el.style.width=(P(b)-P(v))+"%";if(i===0)tl.querySelector(".hd.l").style.left=`calc(${P(v)}% - 7px)`;if(i===n)tl.querySelector(".hd.r").style.left=`calc(${P(b)}% - 7px)`});
+  $("#tlinfo").textContent=`Clip-Länge ca. ${dur.toFixed(1)} s · ${segs.length} Teile`};draw();
+ tl.querySelectorAll(".hd").forEach(h=>h.onpointerdown=e=>{e.preventDefault();h.setPointerCapture(e.pointerId);const rc=tl.getBoundingClientRect();
+  h.onpointermove=ev=>{const t=A+Math.min(1,Math.max(0,(ev.clientX-rc.left)/rc.width))*R,cl=x=>Math.round(Math.max(-10,Math.min(10,x))*10)/10;
+   if(h.dataset.h==="l")ED.start=cl(segs[0].von-Math.min(t,segs[0].bis-.8));else ED.ende=cl(Math.max(t,segs[n].von+.8)-segs[n].bis);draw()};
+  h.onpointerup=()=>{h.onpointermove=null;studio(1)}})}
+function edS(k,d){ED[k]=Math.round(Math.max(-10,Math.min(10,(ED[k]||0)+d))*10)/10;studio(1)}
+/* Überschriften-Editor (29.11.): Überschrift steht dauerhaft oben im Video; Live-Vorschau über dem Video,
+   Name des Streamers gelb wie im Render, Prüfungen (Name drin? Emojis? Länge?), eigener Knopf "Nur Überschrift übernehmen". */
+const hlName=()=>((S.cfg&&S.cfg.primaer&&S.cfg.primaer.anzeigename)||(S.cfg&&S.cfg.name)||"Streamer");
+const HL_MAX=90;
+function hlRender(t){const n=hlName(),clean=String(t||"").replace(/[^\p{L}\p{N}\s$€%!?.,'’"„“\-–:&#()/]/gu,"").trim();
+ if(!n)return esc(clean);return esc(clean).replace(new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"),m=>`<b style="color:#ffe600">${m}</b>`)}
+function hlChecks(t){const n=hlName(),s=String(t||"").trim(),out=[];
+ if(!s)out.push(["er","Leer – ohne Text wird keine Überschrift eingeblendet."]);
+ else{if(n&&!s.toLowerCase().includes(n.toLowerCase()))out.push(["wa",`Name „${n}“ fehlt – laut Regel soll immer sein Name drinstehen statt „er“ oder einer Rolle.`]);
+  if(/^(er|sie|der typ|fake[- ]?polizist)\b/i.test(s))out.push(["wa","Beginnt mit „er/sie/Rolle“ – lieber den Namen schreiben."]);
+  if(/\p{Extended_Pictographic}/u.test(s))out.push(["in","Emojis können im Video nicht dargestellt werden und werden weggelassen (in der Beschreibung gehen sie)."]);
+  if(s.length>65)out.push(["in",`${s.length} Zeichen – wird 3 Zeilen hoch und verdeckt mehr Bild. Kürzer ist besser lesbar.`]);
+  if(s!==s.toUpperCase())out.push(["in","Gemischte Groß-/Kleinschreibung – bisherige Überschriften sind in GROSSBUCHSTABEN. „GROSS“ wandelt um."])}
+ return out}
+function hlPrev(){const o=$("#hlv"),v=$("#modal .vw video");if(!o||!v)return;const c=S.clips.find(x=>x.path===OPEN);
+ const an=MTAB==="text"&&c&&ED.headline!==false;o.style.display=an?"block":"none";if(!an)return;
+ const H=v.clientHeight||1,W=v.clientWidth||1;o.querySelector(".hlt").innerHTML=hlRender(ED.hook);
+ const b=o.querySelector(".hlb");b.style.fontSize=(66/1920*H)+"px";b.style.width=(820/1080*W)+"px";b.style.top=(360/1920*H)+"px";
+ b.style.setProperty("--ol",Math.max(1,6/1920*H*2)+"px");
+ const ch=$("#hlchk");if(ch)ch.innerHTML=hlChecks(ED.hook).map(([k,m])=>`<div class="note ${k==="er"?"wa":k==="wa"?"wa":""}" style="margin:0">${I(k==="in"?"info":"alert")}<span>${esc(m)}</span></div>`).join("");
+ const z=$("#hlz");if(z)z.textContent=`${(ED.hook||"").length}/${HL_MAX}`}
+addEventListener("resize",()=>hlPrev());
+function hlSet(v){ED.hook=v;const i=$("#hlin");if(i&&i.value!==v)i.value=v;hlPrev()}
+function hlName_einfuegen(){const i=$("#hlin"),n=hlName().toUpperCase();if(!i)return;const a=i.selectionStart??i.value.length,e=i.selectionEnd??a;
+ const v=i.value.slice(0,a)+n+i.value.slice(e);hlSet(v.slice(0,HL_MAX));i.focus();i.setSelectionRange(a+n.length,a+n.length)}
+async function hlGo(){const c=S.clips.find(x=>x.path===OPEN);const t=(ED.hook||"").trim();if(!t){toast("Überschrift ist leer",1);return}
+ await api("/api/fabrik/edit",{path:c.path,hook:t,headline:true});toast("Überschrift wird eingesetzt – der Clip ist in ca. 1–2 Min. neu gerendert. Schnitt und Untertitel bleiben gleich.");load(true)}
+function tabText(c){const ge=(ED.hook||"")!==(c.hook||"");
+ return `<div><div class="row between"><div class="lbl" style="margin:0">${I("type","sm")}Überschrift im Video <span class="dim small">(steht die ganze Zeit oben)</span></div><span class="dim small" id="hlz"></span></div>
+ <textarea id="hlin" rows="2" maxlength="${HL_MAX}" style="width:100%;margin-top:8px;font-weight:800;font-size:15px;resize:vertical" oninput="hlSet(this.value)" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();hlGo()}">${esc(ED.hook)}</textarea>
+ <div class="row" style="gap:6px;margin-top:6px;flex-wrap:wrap">
+  <button class="btn sm" onclick="hlName_einfuegen()"${tip("Fügt den Namen an der Cursor-Stelle ein")}>${I("plus","sm")}${esc(hlName().toUpperCase())}</button>
+  <button class="btn sm" onclick="hlSet((ED.hook||'').toUpperCase())"${tip("Alles in Großbuchstaben")}>GROSS</button>
+  <button class="btn sm ghost" ${ge?"":"disabled"} onclick="hlSet(${esc(JSON.stringify(c.hook||""))});studio(1)"${tip("Zurück zur Überschrift, die gerade im Video ist")}>${I("left","sm")}Zurücksetzen</button></div>
+ <div id="hlchk" style="display:grid;gap:6px;margin-top:8px"></div>
+ <div class="row" style="margin-top:10px"><button class="btn primary" ${editBusy(c)||!c.editierbar?"disabled":""} onclick="hlGo()"${tip("Rendert nur die neue Überschrift ein – Schnitt und Untertitel bleiben unverändert.","Strg+Enter")}>${editBusy(c)?`<span class="spin"></span>Rendert …`:I("cut","sm")+"Nur Überschrift übernehmen"}</button>
+ <span class="dim small">Links im Video siehst du die Vorschau.</span></div></div>
+ ${(c.hook_pool||[]).length?`<div><div class="lbl">${I("spark","sm")}Alternativen der KI</div><div class="chips">${c.hook_pool.map(h=>`<button class="chip ${ED.hook===h?"on":""}" onclick='hlSet(${esc(JSON.stringify(h))});studio(1)'>${esc(h)}</button>`).join("")}</div></div>`:""}
+ <label class="row" style="gap:10px;cursor:pointer"><span class="sw-t ${ED.headline?"on":""}" onclick="ED.headline=!ED.headline;studio(1)"></span>Überschrift oben im Video einblenden</label>
+ <label class="f">Caption & Hashtags<textarea rows="6" oninput="ED.caption=this.value">${esc(ED.caption)}</textarea></label>
+ <div class="note">${I("bulb")}<span>Gute Überschrift: sagt in einer Sekunde, was passiert, mit dem Namen des Streamers (z. B. „STREAMER LÄSST SICH NICHT AUS DER RUHE BRINGEN“), ohne die Pointe zu verraten. Änderungen an der Caption übernimmst du unten mit <b>Übernehmen</b>.</span></div>`}
+function tabStyle(c){return `<div class="lbl">${I("palette","sm")}Untertitel-Stil</div><div class="styles">${LOOKS.map((L,i)=>`<div class="stc ${ED.look==i?"on":""}" onclick="ED.look=${i};studio(1)"${tip(L.d)}><div class="pv">${L.cue?`<span class="cue">*${L.cue}*</span>`:""}<span class="cap">THIS IS<br><span style="color:${L.hl}">CRAZY</span></span></div><div class="nm">${L.n}</div></div>`).join("")}</div>
+ <div class="note">${I("shield")}<span>Jeder Stil hat eigene Farben, Wortanzahl und Farbkorrektur. So sind Varianten desselben Moments auch optisch eigenständig – wichtig gegen die Repost-Erkennung von Instagram.</span></div>`}
+const UT={};
+const utK=c=>c.path+"|"+(c.bearbeitet||"");
+async function loadUT(c){const k=utK(c);if(UT[k])return;try{UT[k]=await (await fetch("/api/untertitel?path="+encodeURIComponent(c.path))).json()}catch(e){UT[k]={error:"Untertitel konnten nicht geladen werden."}}if(OPEN===c.path&&MTAB==="ut")studio(1)}
+function utSet(i,v,orig){ED.woerter=ED.woerter||{};if(v===orig)delete ED.woerter[i];else ED.woerter[i]=v;const el=document.querySelector(`.ut input[data-i="${i}"]`);if(el){el.classList.toggle("chg",v!==orig);el.size=Math.max(2,v.length)}$("#utn").textContent=Object.keys(ED.woerter).length?Object.keys(ED.woerter).length+" Wörter geändert":"Keine Änderungen"}
+function utSeek(t){const v=$("#modal video");if(v){v.currentTime=Math.max(0,t-0.15);v.play()}}
+function tabUT(c){if(!c.editierbar)return `<div class="note wa">${I("alert")}<span>Das Quellmaterial dieses Clips ist nicht mehr vorhanden – Untertitel können nicht neu gerendert werden.</span></div>`;
+ const u=UT[utK(c)];if(!u)return `<div class="row dim"><span class="spin"></span>Untertitel werden geladen …</div>`;
+ const ute=`<div class="note">${I("type")}<span><b>Untertitel-Editor</b> – Wörter korrigieren, fehlende Wörter einfügen, Start/Ende auf die Millisekunde setzen, Vorschau mit der echten Animation, danach exportieren.</span></div>
+ <div class="row" style="margin:8px 0"><button class="btn primary" onclick="UTE.oeffne('${esc(c.path)}')">${I("type","sm")}Untertitel-Editor öffnen</button></div>`;
+ if(u.error)return ute;  // alte Schnellliste fehlt (z. B. Liefer-/Sichtungs-Clips) – der Editor arbeitet mit der Untertitel-Spur und geht immer
+ const W=ED.woerter||{};
+ return `<div class="note">${I("type")}<span><b>Neu: Untertitel-Editor</b> – Wörter korrigieren, fehlende Wörter einfügen, Start/Ende framegenau setzen, Vorschau mit der echten Animation, danach exportieren.</span></div>
+ <div class="row" style="margin:8px 0"><button class="btn primary" onclick="UTE.oeffne('${esc(c.path)}')">${I("type","sm")}Untertitel-Editor öffnen</button></div>
+ <div class="row between"><div class="lbl" style="margin:0">${I("type","sm")}Untertitel · ${u.woerter.length} Wörter</div><span class="dim small" id="utn">${Object.keys(W).length?Object.keys(W).length+" Wörter geändert":"Keine Änderungen"}</span></div>
+ <div class="ut">${u.woerter.map(x=>{const v=W[x.i]??x.w;return `<input data-i="${x.i}" class="${W[x.i]!=null?"chg":""}" value="${esc(v)}" size="${Math.max(2,v.length)}" onfocus="utSeek(${x.t})" oninput='utSet(${x.i},this.value,${esc(JSON.stringify(x.w))})'${tip(x.t.toFixed(1)+" s")}>`}).join("")}</div>
+ <div class="note">${I("info")}<span>Klick auf ein Wort springt im Video an die Stelle. Wort ändern = Untertitel korrigieren, Feld leeren = Wort entfernen. Zeit bleibt gleich. Die Korrektur gilt auch für die anderen Varianten desselben Moments. Danach unten auf <b>Übernehmen</b>.</span></div>`}async function edGo(neu){const c=S.clips.find(x=>x.path===OPEN);const wk=ED.woerter&&Object.keys(ED.woerter).length?ED.woerter:undefined;ED.woerter={};await api("/api/fabrik/edit",{path:c.path,woerter:wk,hook:ED.hook,caption:ED.caption===c.caption?undefined:ED.caption,start:ED.start,ende:ED.ende,look:ED.look,headline:ED.headline,neu});
+ toast("Wird neu geschnitten …");ED={};load(true)}
+async function planAdd(path,p){const r=await api("/api/plan/add",{path,plattform:p});toast(`Eingeplant: ${PL[p][0]} ${dt(r.zeit)}`);load(true)}
+async function planDel(id){await api("/api/plan/del",{id});load(true)}
+async function planAuto(){const r=await api("/api/plan/auto",{plattformen:["youtube","instagram"].filter(p=>(S.verbindungen[p]||{}).verbunden),pro_tag:(S.autopilot||{}).max_pro_tag||5});toast(r.neu?`${r.neu} Posts eingeplant`:"Nichts Neues einzuplanen (Slots voll oder keine Clips ab Mindest-Score)");load(true)}
+let delArm=0;async function del(b,path){if(Date.now()-delArm>4000){delArm=Date.now();b.innerHTML=I("trash","sm")+"Wirklich löschen?";b.classList.add("arm");return}await api("/api/fabrik/loeschen",{path});closeM();toast("Gelöscht");load(true)}
+/* =============================================================== LIVE & ARCHIV */
+let SQ={q:"",t:null,busy:false},SDET=null;
+async function loadLive(){if(PAGE!=="live")return;try{const t=await (await fetch("/api/live")).text();if(t===lvLast)return;lvLast=t;LV=JSON.parse(t);if(typing())return;render()}catch(e){}}
+setInterval(loadLive,5000);
+const PLI={twitch:"Twitch",kick:"Kick",youtube:"YouTube"};const EVI={start:["radio","er"],ende:["power",""],titel:["pen",""],spiel:["layers","ac"],explosion:["zap","wa"],teil:["film",""],tagebuch:["book","ac"],sofortclip:["cut","ok"]};
+function rateChart(rate,events,h=120){if(!rate||!rate.length)return `<div class="empty">${I("chat")}Noch keine Chat-Daten.</div>`;const mx=Math.max(1,...rate.map(r=>r[1])),ex=new Set((events||[]).filter(e=>e.typ==="explosion").map(e=>Math.round(e.sek/30)));
+ return `<div class="chart" style="height:${h}px;gap:1px">${rate.map(([s,n])=>`<div class="b ${ex.has(Math.round(s/30))?"x":""}" style="height:${Math.max(1.5,n/mx*100)}%"${tip(hms(s)+" im Stream · "+fmt(Math.round(n))+" Nachrichten in 30 s")}></div>`).join("")}</div>`}
+function evList(s,btn){return `<div class="list">${(s.events||[]).slice().reverse().map(e=>{const[ic,cl]=EVI[e.typ]||["dot",""];return `<div class="it" style="align-items:flex-start"><span class="ico ${cl}">${I(ic,"sm")}</span><div class="t"><small style="font-variant-numeric:tabular-nums">${hms(e.sek)} · ${new Date(e.zeit).toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})}</small><span style="text-decoration:none;color:var(--tx)">${esc(e.text)}</span>
+ ${(e.chat||[]).length?`<small>Chat: ${esc(e.chat.slice(0,4).join(" · "))}</small>`:""}${(e.themen||[]).length?`<div class="chips" style="margin-top:6px">${e.themen.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>`:""}
+ ${(e.clips||[]).length?`<div class="row" style="margin-top:8px;gap:6px">${e.clips.map(p=>{const c=S.clips.find(x=>x.path===p);return c?`<img src="/media/${encodeURI(c.thumb)}" style="width:40px;height:71px;object-fit:cover;border-radius:6px;cursor:pointer" onclick="openClip('${esc(p)}')"${tip(c.hook)}>`:""}).join("")}</div>`:""}</div>
+ ${btn&&e.typ==="explosion"?`<button class="btn sm" onclick="momentClip('${esc(s.aufnahme)}',${Math.max(0,e.sek-60)},${e.sek+15},'${esc((s.titel||"").replace(/'/g,""))}')"${tip("Macht aus diesem Moment Clips.")}>${I("cut","sm")}Clip</button>`:""}</div>`}).join("")}</div>`}
+function live(){if(!LV){loadLive();return `<div class="empty"><span class="spin"></span>Lade …</div>`}const W=LV.waechter||{},A=LV.aktuell,name=S.cfg.name;
+ return `${!name?`<div class="note wa" style="margin-bottom:14px">${I("alert")}<span>Noch kein Streamer eingetragen – sobald der Name unter „Streamer & Quellen“ steht, beobachtet der Wächter ihn ab sofort.</span></div>`:""}
+ <div class="row between" style="margin-bottom:14px"><div class="row"><span class="tag ${W.laeuft?"ok":"wa"}"><span class="dot ${W.laeuft?"ok":"wa"}"></span>Stream-Wächter ${W.laeuft?esc(W.status||"aktiv"):"aus"}</span><span class="dim small">Twitch · Kick · YouTube · Prüfung ~ jede Minute · startet mit Windows</span></div>
+  ${W.laeuft?"":`<button class="btn primary sm" onclick="api('/api/waechter/start').then(()=>{toast('Wächter startet …');setTimeout(()=>{lvLast='';loadLive()},4000)})">${I("power","sm")}Starten</button>`}</div>
+ ${A?liveCard(A):`<div class="card"><div class="row"><span class="ico">${I("radio")}</span><div class="grow"><b>Gerade offline</b><div class="dim small">Geht ${esc(name||"der Streamer")} live: Aufnahme, Chat-Mitschnitt und Benachrichtigung starten automatisch. Jede Chat-Explosion wird sofort zum Clip.</div></div><span class="tag">${W.warteschlange?W.warteschlange+" Teile in Arbeit":"Fabrik frei"}</span></div></div>`}
+ <div class="card mt"><div class="ch"><h2>${I("search")}Suche in allen Streams</h2><span class="dim small">alles Gesagte + der komplette Chat</span></div>
+  <div class="row"><input id="sq" class="grow" style="width:auto" placeholder="z. B. Ronaldo, „no way“, ein Spielname …" value="${esc(SQ.q)}" onkeydown="if(event.key==='Enter')suchen()"><button class="btn primary" onclick="suchen()">${SQ.busy?`<span class="spin"></span>`:I("search","sm")}Suchen</button></div>
+  ${SQ.t?(SQ.t.length?`<table class="mt"><tr><th style="width:110px">Zeit</th><th style="width:90px">Quelle</th><th>Text</th><th></th></tr>${SQ.t.map(t=>`<tr class="hr"><td class="dim">${esc(t.sitzung.slice(8,10)+"."+t.sitzung.slice(5,7))} · ${hms(t.sek)}</td><td><span class="tag">${I(t.quelle==="chat"?"chat":"mic","sm")}${t.quelle==="chat"?"Chat":"Gesagt"}</span></td><td>${t.user?`<b>${esc(t.user)}:</b> `:""}${esc(t.text)}<div class="dim small">${esc((t.titel||"").slice(0,70))}</div></td><td><button class="btn sm" onclick="momentClip('${esc(t.datei)}',${Math.max(0,t.von-25)},${t.von+15},'${esc((t.titel||"").replace(/'/g,""))}')"${tip("Schneidet diese Stelle (± 25 s) mit KI-Hook und Varianten.")}>${I("cut","sm")}Clip</button></td></tr>`).join("")}</table>`:`<div class="empty">${I("search")}Nichts gefunden.</div>`):""}</div>
+ <div class="grid g2 mt"><div class="card"><div class="ch"><h2>${I("archive")}Stream-Archiv</h2></div>${LV.sitzungen.length?LV.sitzungen.map(x=>`<div class="pi" style="grid-template-columns:auto 1fr auto;cursor:pointer" onclick="openSess('${esc(x.id)}')"><span class="tag ${x.status==="live"?"live":""}">${esc(PLI[x.plattform]||x.plattform)}</span>
+   <div><b>${esc((x.titel||"").slice(0,70))}</b><div class="dim small">${new Date(x.start).toLocaleString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})} · ${x.dauer_min?Math.round(x.dauer_min)+" Min.":x.status} · Peak ${fmt(x.peak)} · ${fmt(x.nachrichten)} Chat · ${x.explosionen||0} Explosionen · ${x.clips||0} Clips</div></div>${I("right")}</div>`).join(""):`<div class="empty">${I("archive")}Noch kein Stream aufgezeichnet.</div>`}</div>
+  <div class="card"><div class="ch"><h2>${I("news")}Aktivitäten-Feed</h2><span class="dim small">${LV.feed_zeit?"geprüft "+LV.feed_zeit.slice(11):""}</span></div>
+   ${LV.feed.length?`<div class="list">${LV.feed.map(f=>`<div class="it"><span class="ico">${I(f.art.startsWith("YouTube")?"yt":f.art==="Zuschauer-Clip"?"users":"film","sm")}</span><div class="t"><a href="${esc(f.url)}" target="_blank" rel="noopener">${esc((f.titel||"").slice(0,80))}</a><small>${esc(f.art)}${f.aufrufe?" · "+fmt(f.aufrufe)+" Aufrufe":""} · ${esc((f.gefunden||"").replace("T"," ").slice(5))}</small></div></div>`).join("")}</div>`:`<div class="empty">${I("news")}Neue Videos, Shorts, VODs und Zuschauer-Clips erscheinen hier.</div>`}</div></div>
+ <details class="mt"><summary class="dim small" style="cursor:pointer">Wächter-Protokoll</summary><pre class="cap" style="max-height:260px;overflow:auto;margin-top:8px">${esc((LV.log||[]).join("\n"))}</pre></details>`}
+function liveCard(A){const sek=(Date.now()-new Date(A.start_exakt))/1000,z=(A.zuschauer||[]).slice(-1)[0];
+ return `<div class="card" style="border-color:rgba(255,61,104,.45)"><div class="row between"><div class="row"><span class="tag live"><span class="dot live"></span>LIVE · ${esc(PLI[A.plattform]||A.plattform)}</span><b style="font-size:16px">${esc(A.titel)}</b></div>
+  <div class="row"><a class="btn sm" href="${esc(A.url)}" target="_blank" rel="noopener">${I("ext","sm")}Stream öffnen</a><button class="btn primary sm" onclick="momentClip('${esc(A.aufnahme)}',${Math.max(0,sek-75)},${sek-5},'${esc((A.titel||"").replace(/'/g,""))}')"${tip("Gerade ist etwas Krasses passiert? Schneidet die letzten ~70 Sekunden zu Clips.")}>${I("zap","sm")}Jetzt clippen</button></div></div>
+  <div class="grid g4 mt">${kpi("clock","Läuft seit",hms(sek),`<span class="h">${esc(A.spiel||"")}</span>`,"Seit Beginn der Aufnahme.")}${kpi("eye","Zuschauer",fmt(z?z[1]:0),`<span class="h">Peak ${fmt(A.peak)}</span>`,"Alle 2 Min. abgefragt.")}
+  ${kpi("chat","Chat-Nachrichten",fmt(A.nachrichten),`<span class="h">${fmt(Math.round((A.chat_rate||[]).slice(-1)[0]?.[1]||0))} in 30 s</span>`,"Jede Nachricht ist durchsuchbar.")}${kpi("zap","Chat-Explosionen",A.explosionen||0,`<span class="h">${A.clips||0} Clips bisher</span>`,"3× mehr Chat als normal = etwas Virales passiert → sofort Clip.")}</div>
+  <div class="lbl mt2">Chat-Aktivität · rot = Explosion</div>${rateChart(A.chat_rate,A.events)}
+  <div class="grid g2 mt"><div><div class="lbl">${I("chat","sm")}Live-Chat</div><div style="max-height:320px;overflow:auto;font-size:13px">${(A.chat||[]).slice().reverse().map(m=>`<div style="padding:4px 0;border-bottom:1px solid var(--bd)"><span class="dim">${hms(m.s)}</span> <b>${esc(m.u)}</b> ${esc(m.m)}</div>`).join("")||`<div class="empty">Noch keine Nachrichten.</div>`}</div></div>
+  <div><div class="lbl">${I("book","sm")}Verlauf</div><div style="max-height:320px;overflow:auto">${evList(A,true)}</div></div></div></div>`}
+async function suchen(){SQ.q=$("#sq").value.trim();if(SQ.q.length<2)return;SQ.busy=true;render();try{SQ.t=(await api("/api/suche",{q:SQ.q})).treffer}finally{SQ.busy=false;render()}}
+async function momentClip(datei,von,bis,titel){if(!datei||datei==="undefined")return toast("Keine Aufnahme für diese Stelle",1);await api("/api/live/moment",{datei,von,bis,titel});toast("Moment geht an die Fabrik – Clips in 3–6 Min. unter „Clips“");load(true)}
+async function openSess(id){SDET=await (await fetch("/api/live/sitzung?id="+encodeURIComponent(id))).json();const s=SDET;
+ $("#modal").dataset.k="";$("#modal").innerHTML=`<div class="modal" onclick="if(event.target===this)this.parentNode.innerHTML=''"><div class="card" style="width:min(980px,96vw);max-height:90vh;overflow:auto;animation:up .2s">
+ <div class="row between"><div><span class="tag">${esc(PLI[s.plattform]||s.plattform)}</span> <b style="font-size:16px">${esc(s.titel)}</b><div class="dim small mt">${new Date(s.start).toLocaleString("de-DE")} · ${s.dauer_min?Math.round(s.dauer_min)+" Min.":""} · Peak ${fmt(s.peak)} · ${fmt(s.nachrichten)} Chat-Nachrichten · ${(s.teile||[]).length} Teile</div></div><button class="btn sm ghost ic" onclick="$('#modal').innerHTML=''">${I("x")}</button></div>
+ <div class="lbl mt2">Chat-Aktivität über den ganzen Stream</div>${rateChart(s.chat_rate,s.events,90)}
+ <div class="lbl mt2">Stream-Tagebuch</div>${evList(s,true)}</div></div>`}
+/* =============================================================== PLAN */
+function plan(){const P=S.plan||[],A=S.autopilot||{},by={};P.forEach(x=>{const d=x.zeit.slice(0,10);(by[d]=by[d]||[]).push(x)});const cl=p=>S.clips.find(c=>c.path===p)||{};
+ return `<div class="row between" style="margin-bottom:14px"><p class="sub" style="margin:0">Der Autopilot postet geplante Clips pünktlich – auch wenn du schläfst. Pro Moment nur 1 Variante pro Tag und Plattform (Schutz vor Repost-Abstrafung).</p>
+  <button class="btn primary" onclick="planAuto()"${tip("Füllt die nächsten 2 Tage mit den besten Clips: bis zu 5 pro Plattform und Tag.")}>${I("spark","sm")}Automatisch füllen</button></div>
+ ${A.an?"":`<div class="note wa" style="margin-bottom:14px">${I("alert")}<span>Der Autopilot ist aus – geplante Posts gehen erst raus, wenn er läuft.</span><button class="btn sm" style="margin-left:auto" onclick="go('autopilot')">Zum Autopilot</button></div>`}
+ <div class="card"><div class="row between"><div class="row">${I("clock")}<b>Posting-Zeiten</b><span class="dim">deutsche Zeit</span></div><div class="chips">${(S.slots||[]).map(s=>`<span class="tag ac">${s}</span>`).join("")}</div></div>
+  <div class="dim small mt">= 11–19 Uhr US-Ostküste, wenn das englischsprachige Publikum scrollt. Freitag/Samstag laufen laut Studien am besten (<a href="https://www.socialpilot.co/insights/best-time-to-post-on-youtube" target="_blank" rel="noopener">SocialPilot</a>) – deine eigenen Zahlen unter „Analyse“ gehen vor.</div></div>
+ ${Object.keys(by).length?Object.entries(by).map(([d,xs])=>`<div class="day"><h3>${new Date(d).toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"})}</h3>${xs.map(x=>{const c=cl(x.path);return `<div class="pi"><div class="z">${x.zeit.slice(11,16)}</div><img src="/media/${encodeURI(c.thumb||"")}" onclick="openClip('${esc(x.path)}')" alt=""><div><b>${esc(c.hook||x.path.split("/").pop())}</b><div class="dim small row" style="gap:6px;margin-top:3px">${I(PL[x.plattform][1],"sm")}${PL[x.plattform][0]} · ${I("flame","sm")}${c.score||"–"} · ${esc(flowName(c.flow))}${x.info?" · "+esc(x.info):""}</div></div>
+  <div class="row">${x.status==="geplant"?`<span class="tag ac">geplant</span><button class="btn sm ghost ic" onclick="planDel('${x.id}')"${tip("Aus dem Plan nehmen")}>${I("x","sm")}</button>`:x.status==="gepostet"?`<span class="tag ok">${I("check","sm")}gepostet</span>`:`<span class="tag live">${esc(x.status)}</span><button class="btn sm ghost ic" onclick="planDel('${x.id}')">${I("x","sm")}</button>`}</div></div>`}).join("")}</div>`).join("")
+ :`<div class="card empty mt">${I("cal")}<b>Noch nichts geplant</b><span>Klick „Automatisch füllen“ – oder öffne einen Clip und plane ihn einzeln ein.</span></div>`}`}
+/* =============================================================== ANALYSE */
+let CALC={proClip:5000,proTag:10};
+function analyse(){const L=S.lernen||{},V=L.verlauf||[],mx=Math.max(1,...V.map(v=>v.aufrufe)),eur=S.cfg.euro_pro_100k||100,proTagEur=CALC.proClip*CALC.proTag/100000*eur,need=Math.ceil(100/eur*100000/Math.max(1,CALC.proTag));
+ return `<div class="row between" style="margin-bottom:14px"><p class="sub" style="margin:0">Die Fabrik liest diese Erkenntnisse bei jedem neuen Schnitt mit – sie wird mit jedem Post besser.</p>
+  <button class="btn" onclick="api('/api/views/refresh').then(()=>{toast('Aufrufe werden abgerufen …');setTimeout(()=>api('/api/lernen').then(()=>load(true)),15000)})"${tip("Holt die aktuellen Aufrufe aller Posts und rechnet die Muster neu. Läuft sonst alle 3 h automatisch.")}>${I("refresh","sm")}Aufrufe abrufen</button></div>
+ <div class="grid g4">${kpi("check","Ausgewertete Posts",L.reif??0,`<span class="h">von ${L.posts??0} (nur älter als 24 h)</span>`,"Junge Posts sind noch nicht ausgespielt und werden erst nach 24 h verglichen.")}
+ ${kpi("target","Median pro Post",fmt(L.median||0),`<span class="h">Aufrufe – der typische Post</span>`,"Median statt Durchschnitt: Ausreißer verfälschen ihn nicht.")}
+ ${kpi("eye","Aufrufe gesamt",fmt(S.kpi.aufrufe),`<span class="h">alle Plattformen</span>`,"Summe aller zuletzt gemessenen Aufrufe.")}${kpi("euro","Verdient (geschätzt)",fmt(S.kpi.euro)+" €",`<span class="h">${eur} € je 100.000</span>`,"Aufrufe × Vergütung.")}</div>
+ <div class="grid g2 mt"><div class="card"><div class="ch"><h2>${I("bulb")}Was die Daten sagen</h2></div>${(L.erkenntnisse||["Noch keine Daten – sobald gepostete Clips Aufrufe haben, erscheint hier, was funktioniert."]).map(e=>`<div class="note ac" style="margin-bottom:8px">${I("spark")}<span>${esc(e)}</span></div>`).join("")}
+  ${L.treffer?`<div class="dim small mt">KI-Treffsicherheit: Score 8+ holt im Median ${fmt(L.treffer.hoch)} Aufrufe, darunter ${fmt(L.treffer.tief)}.</div>`:""}</div>
+ <div class="card"><div class="ch"><h2>${I("calc")}Ziel-Rechner</h2></div><div class="grid g2"><label class="f">Aufrufe pro Clip (Schnitt)<input type="number" value="${CALC.proClip}" min="0" step="500" onchange="CALC.proClip=+this.value;render()"></label><label class="f">Posts pro Tag (alle Plattformen)<input type="number" value="${CALC.proTag}" min="1" onchange="CALC.proTag=+this.value;render()"></label></div>
+  <div class="mt"><span class="big" style="color:var(--ok)">${fmt(Math.round(proTagEur))} €</span> <span class="muted">pro Tag · ${fmt(Math.round(proTagEur*30))} € im Monat</span></div>
+  <div class="note mt">${I("info")}<span>Für <b>100 € am Tag</b> braucht jeder deiner ${CALC.proTag} Posts im Schnitt <b>${fmt(need)} Aufrufe</b>. Typisch: die meisten Posts holen wenig, einzelne Treffer 100k+.</span></div></div></div>
+ <div class="card mt"><div class="ch"><h2>${I("chart")}Neue Aufrufe pro Tag</h2></div>${V.length?`<div class="chart">${V.map(v=>`<div class="b" style="height:${Math.max(1,v.aufrufe/mx*100)}%"${tip(new Date(v.tag).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})+": "+fmt(v.aufrufe)+" neue Aufrufe")}></div>`).join("")}</div><div class="tlx"><span>${esc(V[0].tag)}</span><span>${esc(V[V.length-1].tag)}</span></div>`:`<div class="empty">${I("chart")}Noch keine Messungen.</div>`}</div>
+ <div class="grid g2 mt">${Object.entries(L.dims||{}).filter(([k,v])=>v.length).map(([k,v])=>{const m=Math.max(1,...v.map(x=>x.median));return `<div class="card"><div class="ch"><h2>${esc(k)}</h2><span class="dim small">Median-Aufrufe · Posts</span></div>${v.map(x=>`<div class="hb"${tip(`${x.n} Posts · Median ${fmt(x.median)} · Ø ${fmt(x.schnitt)} · ${x.faktor}× vom Gesamt-Median`)}><span>${esc(x.wert)}</span><div class="t"><div style="width:${x.median/m*100}%"></div></div><span class="dim" style="text-align:right">${fmt(x.median)} · ${x.n}</span></div>`).join("")}</div>`}).join("")}</div>
+ ${(L.top||[]).length?`<div class="card mt"><div class="ch"><h2>${I("trophy")}Top-Posts</h2></div><table><tr><th>Aufrufe</th><th>Hook</th><th>Ablauf</th><th>Plattform</th></tr>${L.top.map(t=>`<tr class="hr"><td style="color:var(--ok);font-weight:700">${fmt(t.aufrufe)}</td><td>${esc(t.hook)}</td><td class="muted">${esc(t.Ablauf)}</td><td class="muted">${esc((PL[t.plattform]||[t.plattform])[0])}</td></tr>`).join("")}</table></div>`:""}`}
+/* =============================================================== STREAMER */
+function streamer(){const c=S.cfg,L=(S.live||{}).aufnahme;
+ return `<div class="grid g2"><div class="card"><div class="ch"><h2>${I("user")}Streamer</h2>${c.name?`<span class="tag ok">${I("check","sm")}aktiv</span>`:`<span class="tag wa">offen</span>`}</div>
+  <div class="grid" style="gap:14px"><label class="f"${tip("Kanalname wie in der Adresse, z. B. twitch.tv/NAME. Twitch, Kick und YouTube werden automatisch geprüft.")}>Kanalname<input id="s_name" value="${esc(c.name)}" placeholder="Wird später eingetragen"></label>
+  <label class="f"${tip("Optional: eigene Links zu VOD-Listen, eine pro Zeile.")}>VOD-Quellen <span class="dim">(optional, eine pro Zeile)</span><textarea id="s_k" rows="2" placeholder="https://www.twitch.tv/NAME/videos?filter=archives">${esc((c.kanaele||[]).join("\n"))}</textarea></label>
+  <label class="f"${tip("Optional. Leer = twitch.tv/NAME, kick.com/NAME, youtube.com/@NAME")}>Live-Kanäle <span class="dim">(optional)</span><textarea id="s_l" rows="2" placeholder="https://kick.com/NAME">${esc((c.live_kanaele||[]).join("\n"))}</textarea></label>
+  <div class="grid g4"><label class="f">Clips / Tag<input id="s_n" type="number" min="5" max="100" value="${c.clips_pro_tag}"></label><label class="f"${tip("Verschiedene Momente pro Stream.")}>Momente<input id="s_m" type="number" min="2" max="15" value="${c.momente}"></label><label class="f"${tip("Varianten je Moment: anderer Hook, Ablauf, Look.")}>Varianten<input id="s_v" type="number" min="1" max="8" value="${c.varianten}"></label><label class="f">€ je 100k<input id="s_e" type="number" min="1" value="${c.euro_pro_100k}"></label></div>
+  <label class="f"${tip("Regeln des Streamers, z. B. Pflicht-Hashtag oder Tabu-Themen. Die KI beachtet sie bei jedem Schnitt.")}>Regeln des Streamers<textarea id="s_h" rows="3" placeholder="z. B. #NAME Pflicht, keine Clips über Familie">${esc(c.hinweise)}</textarea></label>
+  <div class="row"><button class="btn primary" onclick="saveCfg()">${I("check","sm")}Speichern</button><button class="btn" onclick="saveCfg().then(()=>fab('scan'))">${I("plus","sm")}Speichern & Clips holen</button></div></div></div>
+ <div class="card"><div class="ch"><h2>${I("target")}So findet die Fabrik Momente</h2></div><div class="list">${[["users","ac","Zuschauer-Clips","Die meistgesehenen Twitch-Clips der letzten 24 h / 7 Tage – echte Zuschauer haben den Moment schon für clip-würdig gehalten."],
+   ["chat","wa","Chat-Explosionen (live)","Schreibt der Chat plötzlich 3× so viel wie normal, entsteht sofort ein Clip der letzten 90 Sekunden."],["wave","","Lautstärke-Spitzen","Schreie, Lachen, Hype – nur diese Stellen werden abgehört (spart Zeit und Kosten)."],
+   ["spark","ok","KI-Cutter mit Lernschleife","Wählt Momente, die auch Fremde packen – mit deinen echten Aufruf-Daten und dem aktuellen Viral-Stil."],["users","ac","Viral-Gutachter","Eine zweite, strenge KI prüft jeden Moment aus Sicht eines gelangweilten Fremden, sortiert Schwaches aus und verbessert Hooks."],["eye","ok","Virtueller Kameramann","Der Ausschnitt schwenkt ruhig mit, wenn sich der Streamer bewegt – nie mehr halbe Gesichter. Titelbild = schärfstes Bild mit der stärksten Mimik."],["shield","","Qualitätsprüfung","Schwarze Bilder, Standbilder, Stille und Clips ohne Gesicht werden erkannt und nicht automatisch gepostet."],["layers","","Gaming-Layout automatisch","Facecam erkannt → Reaktion oben, Spiel unten."]].map(([ic,cl,t,h])=>`<div class="it"><span class="ico ${cl}">${I(ic,"sm")}</span><div class="t"><span>${t}</span><small>${h}</small></div></div>`).join("")}</div>
+  <div class="row mt"><button class="btn sm" onclick="fab('clips')"${tip("Holt sofort die meistgesehenen Zuschauer-Clips.")}>${I("users","sm")}Zuschauer-Clips holen</button><span class="dim small">${S.momente} Momente im Vorrat · ${S.community||0} Zuschauer-Clips verarbeitet</span></div></div></div>
+ <div class="card mt"><div class="ch"><h2>${I("archive")}Verarbeitete Quellen</h2><span class="dim small">${L?"Live-Aufnahme läuft":"Live-Status unter „Live & Archiv“"}</span></div>${S.vods.length?`<table><tr><th>Quelle</th><th>Datum</th><th>Clips</th><th>Status</th></tr>${S.vods.map(v=>`<tr class="hr"><td>${v.url?`<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc((v.titel||v.id).slice(0,70))}</a>`:esc((v.titel||v.id).slice(0,70))}</td><td class="muted">${esc(v.datum||"")}</td><td>${v.clips??"–"}</td><td><span class="tag ${v.status==="fertig"?"ok":String(v.status).startsWith("fehler")?"live":"ac"}">${esc(String(v.status||"").slice(0,40))}</span></td></tr>`).join("")}</table>`:`<div class="empty">${I("archive")}Noch keine.</div>`}
+  ${lastJob("fabrik")}</div>`}
+function lastJob(k){const j=(S.jobs||[]).find(x=>x.kind===k);if(!j)return"";return `<details class="mt" ${j.status==="laeuft"?"open":""}><summary class="dim small" style="cursor:pointer">${j.status==="laeuft"?"Läuft gerade":j.status==="fertig"?"Letzter Lauf erfolgreich":"Letzter Lauf mit Fehler"} – Protokoll</summary><pre class="cap" style="max-height:260px;overflow:auto;margin-top:8px">${esc((j.log||"").slice(-2500))}</pre></details>`}
+async function saveCfg(){const L=id=>$(id).value.split("\n").map(x=>x.trim()).filter(Boolean);
+ await api("/api/fabrik/config",{name:$("#s_name").value.trim(),kanaele:L("#s_k"),live_kanaele:L("#s_l"),clips_pro_tag:+$("#s_n").value,momente:+$("#s_m").value,varianten:+$("#s_v").value,euro_pro_100k:+$("#s_e").value,hinweise:$("#s_h").value.trim()});toast("Gespeichert");load(true)}
+/* =============================================================== AUTOPILOT */
+function autopilot(){const A=S.autopilot||{},on=!!A.an,pl=A.plattformen||["instagram","youtube"],tg=S.verbindungen.telegram||{};
+ const steps=[["radio","Stream-Wächter","Live? → Aufnahme, Chat-Mitschnitt, Sofort-Clips bei Chat-Explosionen"],["film","Schnitt","Momente finden → Gutachter prüft → Kamera folgt dem Gesicht → bestes Titelbild → Qualitätsprüfung (bis "+(S.cfg.clips_pro_tag||50)+"/Tag)"],["cal","Posting-Plan","Füllt den Plan alle 4 h und postet pünktlich"],["chart","Lernschleife","Ruft alle 3 h die Aufrufe ab und lernt, was funktioniert"],["zap","Trend-Radar","Analysiert, was gerade viral geht, und übernimmt den Stil"],["bell","Benachrichtigung","Jeder Post aufs Handy – mit Video + Caption für TikTok"]];
+ return `<div class="card" style="border-color:${on?"rgba(46,194,126,.45)":"var(--bd)"}"><div class="row between"><div class="row"><span class="ico ${on?"ok":""}" style="width:42px;height:42px">${I("bot","lg")}</span><div><b style="font-size:16px">${on?"Autopilot ist aktiv":"Autopilot ist aus"}</b><div class="dim small">${A.letzter_lauf?"Letzter Lauf: "+new Date(A.letzter_lauf).toLocaleString("de-DE",{hour:"2-digit",minute:"2-digit",day:"2-digit",month:"2-digit"}):"Noch nie gelaufen"} · alle 30 Min., auch wenn diese Seite zu ist</div></div></div>
+  <div class="row"><button class="btn" onclick="api('/api/autopilot/jetzt').then(()=>toast('Lauf gestartet'))">${I("play","sm")}Jetzt laufen lassen</button><button class="btn ${on?"danger":"primary"}" onclick="apT(this)">${I("power","sm")}${on?"Ausschalten":"Einschalten"}</button></div></div>
+  <div class="grid g3 mt">${steps.map(([ic,t,h],i)=>`<div class="note" style="flex-direction:column;gap:6px"><div class="row" style="gap:8px"><span class="ico ${on?"ok":""}" style="width:26px;height:26px">${I(ic,"sm")}</span><b style="color:var(--tx)">${i+1}. ${t}</b></div><span class="small">${h}</span></div>`).join("")}</div></div>
+ <div class="grid g2 mt"><div class="card"><div class="ch"><h2>${I("sliders")}Automatisch posten</h2></div><div class="grid" style="gap:14px">
+  ${pl.length?"":`<div class="note wa">${I("info")}<span><b>Posten ist aus.</b> SoloCut schneidet alles automatisch, postet aber erst, wenn du unten eine Plattform anklickst. Grund: Die alte Clip-Zentrale nutzt dieselben Konten – sonst wird doppelt gepostet und YouTubes Tageslimit ist schnell voll.</span></div>`}
+  <div class="row">${["youtube","instagram"].map(p=>`<button class="chip ${pl.includes(p)?"on":""}" onclick="apPl('${p}',${!pl.includes(p)})">${I(PL[p][1],"sm")}${PL[p][0]}${pl.includes(p)?I("check","sm"):""}</button>`).join("")}<span class="dim small">TikTok per Handy-Benachrichtigung</span></div>
+  <div class="grid g3"><label class="f"${tip("Pro Plattform und Tag. YouTube erlaubt über die Schnittstelle höchstens ~5–6.")}>Max. Posts/Tag<select onchange="apS({max_pro_tag:+this.value})">${[2,3,5,8,10,15].map(n=>`<option ${n===(A.max_pro_tag||5)?"selected":""}>${n}</option>`).join("")}</select></label>
+  <label class="f"${tip("Nur Clips ab diesem KI-Score werden automatisch gepostet.")}>Mindest-Score<select onchange="apS({min_score:+this.value})">${[6,7,8,9].map(n=>`<option ${n===(A.min_score||8)?"selected":""}>${n}</option>`).join("")}</select></label>
+  <label class="f">Mindestabstand<select onchange="apS({abstand_h:+this.value})">${[0.5,1,2,3].map(n=>`<option value="${n}" ${n===(A.abstand_h||1)?"selected":""}>${n} h</option>`).join("")}</select></label></div>
+  <label class="row" style="gap:10px;cursor:pointer"${tip("Der Autopilot füllt den Posting-Plan selbst mit den besten neuen Clips.")}><span class="sw-t ${A.auto_plan!==false?"on":""}" onclick="apS({auto_plan:${A.auto_plan===false}})"></span>Posting-Plan automatisch füllen</label>
+  <label class="row" style="gap:10px;cursor:pointer"${tip("Zusätzlich zum Plan frische Top-Clips (z. B. Live-Clips) sofort posten.")}><span class="sw-t ${A.auto_auswahl!==false?"on":""}" onclick="apS({auto_auswahl:${A.auto_auswahl===false}})"></span>Frische Top-Clips sofort posten</label>
+  <label class="f"${tip("Wann spontan gepostet werden darf. Mehrere Fenster mit Komma.")}>Zeitfenster für Sofort-Posts<input value="${esc((A.fenster||["16:00-02:00"]).join(", "))}" onchange="apS({fenster:this.value.split(',').map(x=>x.trim()).filter(x=>/^\\d\\d:\\d\\d-\\d\\d:\\d\\d$/.test(x))})"></label></div></div>
+ <div class="card"><div class="ch"><h2>${I("bell")}Handy-Benachrichtigung</h2>${tg.verbunden?`<span class="tag ok">${I("check","sm")}verbunden</span>`:""}</div>${tg.verbunden?`<div class="note ok">${I("check")}<span>Telegram ist verbunden (${esc(tg.bot)}).</span></div><button class="btn sm mt" onclick="api('/api/telegram',{test:true}).then(()=>toast('Test gesendet'))">${I("send","sm")}Test senden</button>`
+  :`<div class="list">${[["In Telegram <b>@BotFather</b> öffnen, <code>/newbot</code> senden, Namen wählen, <b>Token</b> kopieren"],["Token unten einfügen und speichern"],["Deinen neuen Bot öffnen, <b>Start</b> drücken, dann „Chat suchen“"]].map((t,i)=>`<div class="it"><span class="ico ac">${i+1}</span><div class="t"><span>${t}</span></div></div>`).join("")}</div>
+  <div class="row mt">${tg.wartet?`<button class="btn primary" onclick="tgF()">${I("search","sm")}Chat suchen</button>`:`<input id="tgt" type="password" placeholder="Bot-Token" class="grow" style="width:auto"><button class="btn primary" onclick="tgS()">Speichern</button>`}</div>`}</div></div>
+ <div class="card mt"><div class="ch"><h2>${I("news")}Protokoll</h2></div>${(A.log||[]).length?`<pre class="cap" style="max-height:320px;overflow:auto">${esc((A.log||[]).slice(0,30).join("\n"))}</pre>`:`<div class="empty">Noch leer.</div>`}</div>`}
+let apArm=0;async function apT(b){const on=!!(S.autopilot||{}).an;if(!on&&Date.now()-apArm>5000){apArm=Date.now();b.innerHTML=I("power","sm")+"Ja, einschalten";b.classList.add("arm");return}await apS({an:!on});toast(on?"Autopilot aus":"Autopilot aktiv")}
+async function apS(o){await api("/api/autopilot",o);load(true)}
+function apPl(p,on){let pl=[...((S.autopilot||{}).plattformen||["instagram","youtube"])].filter(x=>x!==p);if(on)pl.push(p);apS({plattformen:pl})}
+async function tgS(){const t=$("#tgt").value.trim();if(!t)return;const r=await api("/api/telegram",{token:t});toast(r.verbunden?"Verbunden":"Gespeichert – jetzt im Bot Start drücken");load(true)}
+async function tgF(){const r=await api("/api/telegram",{});toast(r.verbunden?"Verbunden":"Noch keine Nachricht – im Bot Start drücken",!r.verbunden);load(true)}
+/* =============================================================== TRENDS */
+function wissenSeite(){const T=[["akademie","cap","Einsteiger"],["wissen","book","Viral-Regelwerk"],["trends","zap","Trends & Stil"]];
+ return `<div class="seg" style="margin-bottom:18px">${T.map(([k,ic,l])=>`<button class="${WTAB===k?"on":""}" onclick="WTAB='${k}';localStorage.setItem('wt','${k}');render()">${I(ic)}${l}</button>`).join("")}</div>`
+  +({akademie,wissen,trends}[WTAB]||akademie)()}
+function trends(){const R=S.stil.radar,P=S.stil.profile||[],rj=runJobs().find(j=>j.kind==="radar"||j.kind==="stil");
+ return `<div class="card"><div class="ch"><h2>${I("zap")}Viral-Radar</h2><div class="row"><input id="rb" style="width:240px" value="${esc((R&&R.begriffe||[S.cfg.name||"IShowSpeed"]).join(", "))}"><button class="btn primary sm" ${rj?"disabled":""} onclick="radar()">${rj?`<span class="spin"></span>`:I("search","sm")}Scannen</button><button class="btn sm" ${rj?"disabled":""} onclick="stilA()"${tip("Lädt die Top-Shorts nur zur Analyse und zerlegt Hook, Schnitt, Untertitel, Sound und Struktur Punkt für Punkt.")}>${I("palette","sm")}Stil analysieren</button></div></div>
+ ${R&&R.videos.length?`<table><tr><th>Aufrufe/h</th><th>Aufrufe</th><th>Alter</th><th>Länge</th><th>Likes</th><th>Video</th></tr>${R.videos.slice(0,10).map(v=>`<tr class="hr"><td style="color:var(--ok);font-weight:700">${fmt(v.pro_stunde)}</td><td>${fmt(v.aufrufe)}</td><td class="muted">${v.alter_h} h</td><td class="muted">${v.laenge}s</td><td class="muted">${v.like_quote}%</td><td><a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.titel.slice(0,70))}</a><div class="dim small">${esc(v.kanal)} · ${esc((v.hashtags||[]).slice(0,4).join(" "))}</div></td></tr>`).join("")}</table>`:`<div class="empty">${I("zap")}Noch kein Scan.</div>`}</div>
+ ${P.map(p=>`<div class="card mt"><div class="ch"><h2>${I("palette")}Stil-Rezept: ${esc(p.begriff)}</h2><span class="dim small">${new Date(p.zeit).toLocaleString("de-DE",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})} · ${(p.videos||[]).length} Videos analysiert</span></div>
+  <p class="muted" style="margin-top:0">${esc(p.zusammenfassung||"")}</p><table><tr><th style="width:120px">Bereich</th><th>Beobachtung</th><th>So bauen wir es nach</th></tr>${(p.punkte||[]).map(x=>`<tr class="hr"><td><b>${esc(x.bereich)}</b></td><td class="muted">${esc(x.beobachtung)}</td><td>${esc(x.nachbauen)}</td></tr>`).join("")}</table>
+  <div class="chips mt">${(p.hashtags||[]).map(h=>`<span class="tag">${esc(h)}</span>`).join("")}</div></div>`).join("")}`}
+async function radar(){await api("/api/radar",{begriffe:$("#rb").value.split(",").map(x=>x.trim()).filter(Boolean).slice(0,3),stunden:12});toast("Radar läuft");load(true)}
+async function stilA(){await api("/api/stil",{begriff:$("#rb").value.split(",")[0].trim()});toast("Stil-Analyse läuft (3–6 Min.)");load(true)}
+/* =============================================================== WISSEN */
+function wissen(){const W=S.wissen||{},by={};(W.regeln||[]).forEach(r=>(by[r.bereich]=by[r.bereich]||[]).push(r));const EV={STUDIE:"ac",PLATTFORM:"ok",PRAXIS:"wa"};
+ return `<div class="row" style="margin-bottom:14px;gap:14px"><span class="tag ac">STUDIE</span><span class="dim small">wissenschaftlich belegt</span><span class="tag ok">PLATTFORM</span><span class="dim small">offizielle Angabe</span><span class="tag wa">PRAXIS</span><span class="dim small">bewährt, eigene Messungen</span></div>
+ <div class="grid g2">${Object.entries(by).map(([b,rs])=>`<div class="card"><div class="ch"><h2>${I("book")}${esc(b)}</h2></div>${rs.map(r=>`<div class="lesson"><span class="tag ${EV[r.evidenz]||""}">${r.evidenz}</span><p style="color:var(--tx);margin:8px 0 4px">${esc(r.regel)}</p><div class="dim small">${r.url?`<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.quelle)}</a>`:esc(r.quelle)}</div></div>`).join("")}</div>`).join("")}</div>`}
+/* =============================================================== AKADEMIE */
+function akademie(){const L=(t,b)=>`<div class="lesson"><h3>${t}</h3><p>${b}</p></div>`,C=(ic,t,body)=>`<div class="card"><div class="ch"><h2>${I(ic)}${t}</h2></div>${body}</div>`;
+ return `<div class="grid g2">${C("euro","So entsteht das Geld",L("Der Deal","Der Streamer zahlt pro 100.000 Aufrufe einen festen Betrag. Es zählen die Aufrufe auf deinen Konten (TikTok, YouTube Shorts, Instagram Reels).")+L("Masse und Qualität","Clip-Konten leben von Treffern: 9 von 10 Posts holen ein paar hundert Aufrufe, der zehnte 200.000. Deshalb produziert die Fabrik viel – postet aber nur die besten und lernt, was gewinnt.")+L("Die ersten Wochen","Neue Konten bekommen wenig Reichweite, bis die Plattform ihr Publikum kennt. Täglich posten, nichts löschen. Erste Treffer kommen typischerweise nach 2–6 Wochen – garantiert ist das nie."))}
+ ${C("clock","Deine 10-Minuten-Routine",L("1 · Clips öffnen","Einrichtung abhaken, bis alles grün ist.")+L("2 · TikTok: 3 Clips","Filter „Top-Score“ → TT-Knopf → Datei ins TikTok-Fenster ziehen → Strg+V → Posten.")+L("3 · Plan prüfen","„Posting-Plan“ → „Automatisch füllen“. Der Autopilot macht den Rest.")+L("4 · Wöchentlich: Analyse","Welcher Ablauf, welche Länge, welche Uhrzeit gewinnt – die Fabrik richtet sich automatisch danach."))}
+ ${C("flame","Was einen Clip viral macht",L("Sekunde 1 entscheidet","Wer in den ersten 1–2 Sekunden wegwischt, ist weg. Darum startet jeder Clip mitten im Höhepunkt oder mit der Pointe.")+L("Starke Gefühle","Lachen, Schock, Staunen und Wut werden deutlich öfter geteilt als ruhige Inhalte (Berger & Milkman 2012).")+L("Für Fremde verständlich","Der Clip muss auch ohne Vorwissen funktionieren – Kontext steht in der Überschrift.")+L("Ende = Anfang","Ein Ende, das in den Anfang übergeht, lässt Leute den Clip zweimal sehen."))}
+ ${C("shield","Die wichtigsten Regeln",L("Nie dieselbe Datei doppelt","Instagram stuft seit 2026 Konten herunter, die fast identische Videos wiederholen. Der Plan erlaubt je Moment nur 1 Variante pro Tag und Plattform.")+L("Mehrere Konten = mehr Treffer","Profi-Clipper betreiben pro Plattform mehrere Konten. Weitere Konten legst du an (Passwort machst du), ich binde sie an.")+L("YouTube-Limit","Über die Schnittstelle ca. 6 Uploads pro Tag, mehr per Hand im YouTube Studio.")+L("Instagram-Statistik","Graph API Explorer → App wählen → Berechtigung <code>instagram_manage_insights</code> → „Generate Access Token“ → unter „Konten verbinden“ einfügen."))}
+ <div class="card" style="grid-column:1/-1"><div class="ch"><h2>${I("book")}Lexikon</h2></div><table>${[["Hook","Überschrift bzw. erster Satz, der zum Weiterschauen zwingt."],["Retention","Wie viel vom Clip die Leute im Schnitt anschauen. Hoch = die Plattform zeigt ihn mehr Leuten."],["Swipe-Rate","Anteil, der sofort weiterwischt. Ziel: unter ~30 %."],["Cold Open","Der Clip beginnt mit der Pointe, danach kommt, wie es dazu kam."],["Variante","Gleicher Moment, anderer Hook, Ablauf, Länge und Look."],["Recycling","Neue Varianten aus bereits gefundenen Momenten – ohne KI-Kosten."],["Zuschauer-Clip","Von Zuschauern auf Twitch erstellter Clip. Viele Aufrufe = bewiesener Highlight-Moment."],["Chat-Explosion","Plötzlich viel mehr Chat-Nachrichten als normal – fast immer ein viraler Moment."],["Score","Einschätzung der KI (1–10), wie viral ein Clip werden kann."]].map(([a,b])=>`<tr class="hr"><td style="width:180px"><b>${a}</b></td><td class="muted">${b}</td></tr>`).join("")}</table></div></div>`}
+/* =============================================================== Befehlspalette & Tastatur */
+let PALI=0;
+function palette(){const acts=[...NAV.flatMap(([,it])=>it.map(([k,ic,l])=>({ic,l:"Gehe zu: "+l,f:()=>go(k)}))),
+ {ic:"plus",l:"Neue Clips holen",f:()=>fab("scan")},{ic:"users",l:"Zuschauer-Clips holen",f:()=>fab("clips")},{ic:"recycle",l:"Recyceln (ohne KI-Kosten)",f:()=>fab("recycle")},
+ {ic:"spark",l:"Posting-Plan automatisch füllen",f:planAuto},{ic:"refresh",l:"Aufrufe abrufen",f:()=>api("/api/views/refresh").then(()=>toast("Aufrufe werden abgerufen …"))},
+ {ic:"power",l:"Stream-Wächter starten",f:()=>api("/api/waechter/start").then(()=>toast("Wächter läuft"))},{ic:"play",l:"Autopilot jetzt laufen lassen",f:()=>api("/api/autopilot/jetzt").then(()=>toast("Lauf gestartet"))},
+ {ic:"link",l:"Konten verbinden",f:()=>location.href="/alt"},{ic:"zap",l:"Trends & Stil",f:()=>go("trends")},{ic:"cap",l:"Akademie",f:()=>go("akademie")},
+ ...S.clips.map(c=>({ic:"film",l:c.hook||c.file,s:"Clip · Score "+(c.score||"–"),f:()=>openClip(c.path)}))];
+ const draw=q=>{const L=acts.filter(a=>!q||a.l.toLowerCase().includes(q.toLowerCase())).slice(0,40);PALI=Math.min(PALI,Math.max(0,L.length-1));
+  $("#palres").innerHTML=L.map((a,i)=>`<div class="o ${i===PALI?"on":""}" data-i="${i}">${I(a.ic)}<span>${esc(a.l)}</span>${a.s?`<small>${esc(a.s)}</small>`:""}</div>`).join("")||`<div class="empty">Nichts gefunden.</div>`;
+  $$("#palres .o").forEach(o=>o.onclick=()=>{closePal();L[+o.dataset.i].f()});return L};
+ $("#pal").innerHTML=`<div class="modal" style="place-items:start center" onclick="if(event.target===this)closePal()"><div class="pal"><input id="palq" placeholder="Suchen oder Aktion ausführen …" autocomplete="off"><div class="res" id="palres"></div></div></div>`;
+ PALI=0;let L=draw("");const q=$("#palq");q.focus();q.oninput=()=>{PALI=0;L=draw(q.value)};
+ q.onkeydown=e=>{if(e.key==="ArrowDown"){PALI=Math.min(PALI+1,L.length-1);draw(q.value);e.preventDefault()}else if(e.key==="ArrowUp"){PALI=Math.max(PALI-1,0);draw(q.value);e.preventDefault()}else if(e.key==="Enter"&&L[PALI]){closePal();L[PALI].f()}else if(e.key==="Escape")closePal()}}
+function closePal(){$("#pal").innerHTML=""}
+function shortcuts(){$("#pal").innerHTML=`<div class="modal" onclick="if(event.target===this)closePal()"><div class="card" style="width:min(520px,94vw);animation:up .2s"><div class="ch"><h2>${I("kbd")}Tastenkürzel</h2><button class="btn sm ghost ic" onclick="closePal()">${I("x")}</button></div>
+ <table>${[["Strg + K","Suchen & Befehle"],["Alt + 1 … 7","Bereich wechseln"],["N","Neue Clips holen"],["S","Auswahl-Modus"],["← / →","Vorheriger / nächster Clip (im Studio)"],["Leertaste","Video abspielen / pausieren"],["Esc","Schließen / Auswahl aufheben"],["?","Diese Übersicht"]].map(([k,l])=>`<tr><td style="width:150px"><kbd>${k}</kbd></td><td class="muted">${l}</td></tr>`).join("")}</table></div></div>`}
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="k"){e.preventDefault();palette();return}
+ if(e.key==="Escape"){if($("#pal").innerHTML)return closePal();if(OPEN)return closeM();if($("#modal").innerHTML){$("#modal").innerHTML="";return}if(SEL.size||SELMODE){SEL.clear();SELMODE=false;render()}if(JOBSOPEN){JOBSOPEN=false;top_()}return}
+ if(typing())return;
+ if(e.altKey&&/^[1-9]$/.test(e.key)){const all=NAV.flatMap(([,it])=>it);const t=all[+e.key-1];if(t){e.preventDefault();go(t[0])}return}
+ if(OPEN){if(e.key==="ArrowRight")nav(1);else if(e.key==="ArrowLeft")nav(-1);else if(e.key===" "){const v=$("#modal video");if(v){e.preventDefault();v.paused?v.play():v.pause()}}return}
+ if(e.key==="?")shortcuts();else if(e.key.toLowerCase()==="n"&&PAGE==="heute")fab("scan");else if(e.key.toLowerCase()==="s"&&PAGE==="heute"){SELMODE=!SELMODE;if(!SELMODE)SEL.clear();render()}});
+document.addEventListener("click",e=>{if(JOBSOPEN&&!e.target.closest(".drop")&&!e.target.closest(".top .btn.ic")){JOBSOPEN=false;top_()}});
+load(true);
+</script></body></html>

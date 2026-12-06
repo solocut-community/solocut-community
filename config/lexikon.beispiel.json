@@ -1,0 +1,7 @@
+{
+  "beschreibung": "Beispiel: IRL-Streamer aus Köln, spricht Deutsch mit viel Jugendsprache.",
+  "bestaetigt": [
+    {"name": "Beispielname", "varianten": ["Beispiel Name", "Beispielnahme"]}
+  ],
+  "slang": ["digga", "wallah", "bro"]
+}

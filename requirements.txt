@@ -1,0 +1,18 @@
+# Kern (getestet am 05.12.2026 mit Python 3.12)
+faster-whisper==1.2.1
+numpy==2.5.4
+opencv-python-headless==4.14.0.94
+pillow==13.0.0
+yt-dlp==2026.10.26
+certifi==2026.11.20
+num2words==0.5.14
+soundfile==0.14.0
+
+# Optional: Wort-Ausrichtung (MMS_FA) – Lizenz der Modellgewichte beachten (docs/LIZENZEN.md)
+torch==2.8.0
+torchaudio==2.8.0
+
+# Optional: weitere Spracherkenner (Parakeet/Canary über ONNX)
+onnx-asr==0.12.0
+onnxruntime==1.32.0
+huggingface-hub

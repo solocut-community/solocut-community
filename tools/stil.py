@@ -20,7 +20,8 @@ import platforms as P  # noqa: E402
 
 STIL = ROOT / "dashboard" / "stil"
 import ki  # noqa: E402  Community: KI-Anbieter aus tools/ki.py
-FONT = "C\\:/Windows/Fonts/arialbd.ttf"
+import schrift  # noqa: E402  mitgelieferte Schrift (assets/fonts), läuft auch unter macOS/Linux
+FONT = schrift.ffmpeg_pfad(schrift.ANTON)
 
 
 def key(s):

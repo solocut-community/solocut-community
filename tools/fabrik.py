@@ -18,6 +18,7 @@ import argparse, datetime, json, os, re, statistics, subprocess, sys, pathlib, t
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import clipper as C  # noqa: E402
 import reel as R  # noqa: E402
+import schrift as S  # noqa: E402  (mitgelieferte Schrift Anton, assets/fonts)
 
 ROOT = C.ROOT
 DASH = ROOT / "dashboard"
@@ -654,7 +655,7 @@ def moment_bilder(video, segs, ziel, n=8):
     tmp.mkdir(exist_ok=True)
     for i, t in enumerate(ts):
         subprocess.run([C.FFMPEG, "-v", "error", "-y", "-ss", f"{t:.2f}", "-i", str(video), "-frames:v", "1", "-vf",
-                        f"scale=320:180,drawtext=fontfile='C\\:/Windows/Fonts/arialbd.ttf':text='{t:.0f}s':x=4:y=4:fontsize=18:"
+                        f"scale=320:180,drawtext={S.fontfile()}:text='{t:.0f}s':x=4:y=4:fontsize=18:"
                         f"fontcolor=yellow:box=1:boxcolor=black@0.8", str(tmp / f"f{i:02d}.jpg")], capture_output=True)
     subprocess.run([C.FFMPEG, "-v", "error", "-y", "-i", str(tmp / "f%02d.jpg"), "-vf", "tile=4x2:padding=3:color=white",
                     "-frames:v", "1", str(ziel)], capture_output=True)
@@ -1102,7 +1103,7 @@ def regie_bilder(video, segs, ziel, maxn=42):
     for i, t in enumerate(ts):
         subprocess.run([C.FFMPEG, "-v", "error", "-y", "-ss", f"{t:.2f}", "-i", str(video), "-frames:v", "1", "-vf",
                         "scale=384:216,drawgrid=w=iw/10:h=ih/4:t=1:c=white@0.45,"
-                        f"drawtext=fontfile='C\\:/Windows/Fonts/arialbd.ttf':text='{t:.0f}':x=4:y=4:fontsize=22:"
+                        f"drawtext={S.fontfile()}:text='{t:.0f}':x=4:y=4:fontsize=22:"
                         f"fontcolor=yellow:box=1:boxcolor=black@0.85", str(tmp / f"f{i:03d}.jpg")], capture_output=True)
     rows = (len(ts) + 5) // 6
     subprocess.run([C.FFMPEG, "-v", "error", "-y", "-i", str(tmp / "f%03d.jpg"), "-vf", f"tile=6x{rows}:padding=4:color=black",
@@ -1159,7 +1160,7 @@ def endpruefung(out, segs, words, r, m, c):
     schritt = 1.0 if L <= 60 else 1.5
     strip = out.with_name(out.stem + "_pruef.jpg")
     subprocess.run([C.FFMPEG, "-v", "error", "-y", "-i", str(out), "-vf",
-                    f"fps=1/{schritt},scale=180:320,drawtext=fontfile='C\\:/Windows/Fonts/arialbd.ttf':text='%{{pts\\:hms}}':"
+                    f"fps=1/{schritt},scale=180:320,drawtext={S.fontfile()}:text='%{{pts\\:hms}}':"
                     f"x=3:y=3:fontsize=16:fontcolor=yellow:box=1:boxcolor=black@0.8,tile=10x{int(L / schritt) // 10 + 1}:padding=3:color=white",
                     "-frames:v", "1", str(strip)], capture_output=True)
     text = " | ".join(_text_um(words, x["von"], x["bis"]) for x in segs)

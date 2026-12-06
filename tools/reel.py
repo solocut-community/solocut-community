@@ -19,6 +19,7 @@ import argparse, datetime, json, os, re, statistics, subprocess, sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import clipper as C  # noqa: E402  (FFMPEG, transcribe, loudness, duration, outdir, ass_time)
 import kamera as K  # noqa: E402  (SoloCut: Kameramann, Titelbild, Qualitätsprüfung)
+import schrift as S  # noqa: E402  (mitgelieferte Schrift Anton, assets/fonts)
 
 ROOT = C.ROOT
 import ki  # noqa: E402  (Community: austauschbare KI, siehe tools/ki.py)
@@ -647,12 +648,12 @@ def ass_events(words, pieces, hook, total, cues=(), hl="#22c55e", wpg=3, keyword
            "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, "
            "Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\n"
            # Studie: Condensed Bold (Anton/Bebas/Impact), Großbuchstaben, Weiß, 8 px schwarze Kontur + Schatten, Pop
-           f"Style: Cap,Impact,{LAYOUT['cap_px']},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,0,0,0,0,100,100,1,0,1,{LAYOUT['cap_rand']},4,5,130,130,0,1\n"
+           f"Style: Cap,{S.NAME},{LAYOUT['cap_px']},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,0,0,0,0,100,100,1,0,1,{LAYOUT['cap_rand']},4,5,130,130,0,1\n"
            # Hook nur 0-2,5 s: weiße fette Schrift mit schwarzer Kontur (keine weiße Box), Name/Keyword gelb
            f"Style: Hook,Arial Black,{LAYOUT['hook_px']},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,6,3,5,130,130,0,1\n"
            "Style: Name,Arial Black,40,&H00FFFFFF,&H00FFFFFF,&H00FF4691,&H00FF4691,1,0,0,0,100,100,0,0,3,14,0,5,70,70,0,1\n"
            # Aktions-Tags in Sternchen (*LAUGHS*), Cyan
-           f"Style: Cue,Impact,{LAYOUT['tag_px']},&H00FFE500,&H00FFE500,&H00000000,&H64000000,0,0,0,0,100,100,1,0,1,7,4,5,130,130,0,1\n\n"
+           f"Style: Cue,{S.NAME},{LAYOUT['tag_px']},&H00FFE500,&H00FFE500,&H00000000,&H64000000,0,0,0,0,100,100,1,0,1,7,4,5,130,130,0,1\n\n"
            "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
     T = C.ass_time
     hl_c, zahl_c = _ass_farbe(hl, "&H0000E6FF&"), "&H0000E6FF&"
@@ -978,10 +979,10 @@ def render_core(video, r, rez, out, words, loud):
     fc.append("[cv]split=2[cvs][cvr]")
     fc.append("[cvr]scale=540:960:flags=bilinear[vroh]")
     if LAYOUT["fortschritt"]:
-        fc.append(f"color=c=0x22c55e:s={W}x12:r={FPS}[pb];[cvs]ass='{assf}'[sv];"
+        fc.append(f"color=c=0x22c55e:s={W}x12:r={FPS}[pb];[cvs]ass='{assf}':{S.fontsdir()}[sv];"
                   f"[sv][pb]overlay=x='-w+w*t/{total:.3f}':y=H-12:shortest=1[v]")
     else:
-        fc.append(f"[cvs]ass='{assf}'[v]")
+        fc.append(f"[cvs]ass='{assf}':{S.fontsdir()}[v]")
     wt = [starts[k] for k in punch_sfx]
     if wt:  # selbst erzeugter Whoosh (kein fremder Sound) kurz vor den harten Punch-ins
         wi = len(pieces)

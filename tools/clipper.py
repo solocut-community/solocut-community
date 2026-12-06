@@ -10,8 +10,13 @@ Nur fuer Material, das du nutzen DARFST (eigene Aufnahmen, Clipping-Kampagnen mi
 import argparse, json, os, re, subprocess, sys, pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-FF = pathlib.Path(os.environ["LOCALAPPDATA"]) / "ffmpeg/ffmpeg-9.0.2-essentials_build/bin"
-FFMPEG, FFPROBE = str(FF / "ffmpeg.exe"), str(FF / "ffprobe.exe")
+import shutil
+# ffmpeg: zuerst die Windows-Installation aus scripts/setup (LOCALAPPDATA), sonst ffmpeg aus dem PATH (macOS/Linux)
+FF = pathlib.Path(os.environ.get("LOCALAPPDATA") or pathlib.Path.home()) / "ffmpeg/ffmpeg-9.0.2-essentials_build/bin"
+if (FF / "ffmpeg.exe").exists():
+    FFMPEG, FFPROBE = str(FF / "ffmpeg.exe"), str(FF / "ffprobe.exe")
+else:
+    FFMPEG, FFPROBE = shutil.which("ffmpeg") or "ffmpeg", shutil.which("ffprobe") or "ffprobe"
 
 # CPU schonen ohne Qualitätsverlust (29.11.): niedrigere Prozess-Priorität (Windows: BELOW_NORMAL, wird an
 # ffmpeg-Unterprozesse vererbt) -> der PC bleibt bedienbar, Ergebnisse sind identisch, nur bei Last etwas langsamer.

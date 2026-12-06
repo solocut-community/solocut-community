@@ -32,11 +32,11 @@
 | Tests für Fabrik mit echter KI | kosten KI-Kontingent; bisher nur manuell |
 | macOS/Linux | Skripte vorhanden, aber nur unter Windows getestet |
 | `asr_wer_fleurs.py` | Mess-Skript, braucht eigene Referenztexte |
-| Schriften | `reel.py` nutzt **Impact**, `fabrik.py`/`stil.py` **Arial Bold** aus `C:/Windows/Fonts`. Das sind Microsoft-Systemschriften: unter macOS/Linux fehlen sie, und die Dateien dürfen nicht ins Repo. Lösung: freie Schrift mitliefern (Anton, Bebas Neue oder Montserrat, alle SIL OFL laut Google-Fonts-Repo) und libass per `fontsdir` darauf zeigen |
+| Schriften | **Teilweise gelöst (06.12.2026):** Untertitel (`Cap`, `Cue` in `reel.py`) und drawtext in `fabrik.py`/`stil.py` nutzen die mitgelieferte **Anton** (SIL OFL, `assets/fonts/`, über `tools/schrift.py`). Offen: Stile `Hook`/`Name` in `reel.py` und `clipper.py` nutzen noch **Arial Black** (Windows-Systemschrift); unter macOS/Linux greift dort eine Ersatzschrift |
 
 ## Gute erste Aufgaben für die Gruppe
 1. Fabrik mit Codex, Gemini und Ollama ausprobieren und `ki.py` verbessern.
 2. `fabrik.html`-Route klären.
 3. Test für `ass_time` und die Untertitel-Gruppierung schreiben.
 4. Skripte unter macOS/Linux testen.
-5. Freie Untertitel-Schrift (z. B. Anton, OFL) mitliefern und Impact/Arial-Pfade ersetzen.
+5. ~~Freie Untertitel-Schrift (z. B. Anton, OFL) mitliefern und Impact/Arial-Pfade ersetzen.~~ **Erledigt 06.12.2026** (Branch `schrift-anton`). Folgeaufgabe: `Arial Black` in den Stilen `Hook`/`Name` (`reel.py`) und in `clipper.py` durch eine freie Schrift ersetzen.

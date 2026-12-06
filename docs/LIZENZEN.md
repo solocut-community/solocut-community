@@ -34,6 +34,7 @@ Beispiel für eine Beitragsvereinbarung (in den PR-Text, Häkchen genügt):
 | yt-dlp | Unlicense | unkritisch; Plattform-Regeln beachten |
 | OpenCV, numpy, Pillow | Apache/BSD/HPND | unkritisch |
 | ffmpeg | LGPL/GPL (je nach Build) | als separates Programm aufgerufen, nicht eingebaut |
+| Schrift **Anton** (`assets/fonts/Anton-Regular.ttf`, Quelle: github.com/google/fonts, `ofl/anton`) | SIL Open Font License 1.1 | mitgeliefert und kommerziell nutzbar; `OFL.txt` muss beiliegen; Schrift nicht allein verkaufen; kein reservierter Schriftname |
 | torch/torchaudio | BSD | unkritisch |
 | **MMS_FA-Gewichte** (Wort-Ausrichtung) | **CC-BY-NC 4.0** | **nicht kommerziell!** Für kommerzielle Nutzung abschalten oder ersetzen |
 | Parakeet/Canary (NVIDIA) | CC-BY-4.0 | Namensnennung |

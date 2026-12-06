@@ -1,6 +1,7 @@
 # Änderungen
 
 ## Unveröffentlicht
+- Untertitel und drawtext nutzen die mitgelieferte Schrift Anton (SIL OFL, `assets/fonts/`) statt Impact/Arial aus `C:/Windows/Fonts`, damit das Rendern auch unter macOS/Linux gleich aussieht.
 
 ## 0.1.0 – 05.12.2026 (erste Community-Fassung)
 - Fork der privaten SoloCut-Version, bereinigt (keine Zugangsdaten, keine Streamer-Daten, keine festen Pfade).
